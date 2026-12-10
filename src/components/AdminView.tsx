@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { User } from "firebase/auth";
-import { ShieldCheck } from "lucide-react";
+import { RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -52,6 +53,8 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [auditFilter, setAuditFilter] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -71,45 +74,77 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
   }, [firebaseUser.uid]);
 
   const toggleUserStatus = async (uid: string, current: string) => {
-    const next = current === "active" ? "suspended" : "active";
-    await apiFetch(firebaseUser, `/api/admin/users/${uid}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: next }),
-    });
-    toast.success(`User marked ${next}`);
-    await load();
+    const key = `user-${uid}`;
+    setBusyKey(key);
+    try {
+      const next = current === "active" ? "suspended" : "active";
+      await apiFetch(firebaseUser, `/api/admin/users/${uid}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: next }),
+      });
+      toast.success(`User marked ${next}`);
+      await load();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update user status.");
+    } finally {
+      setBusyKey(null);
+    }
   };
 
   const toggleBusinessStatus = async (id: number, current: string) => {
-    const next = current === "approved" ? "suspended" : "approved";
-    await apiFetch(firebaseUser, `/api/admin/businesses/${id}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: next }),
-    });
-    toast.success(`Business ${next}`);
-    await load();
+    const key = `biz-status-${id}`;
+    setBusyKey(key);
+    try {
+      const next = current === "approved" ? "suspended" : "approved";
+      await apiFetch(firebaseUser, `/api/admin/businesses/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: next }),
+      });
+      toast.success(`Business ${next}`);
+      await load();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update business status.");
+    } finally {
+      setBusyKey(null);
+    }
   };
 
   const toggleBusinessVerified = async (id: number, currentVerified: boolean) => {
-    await apiFetch(firebaseUser, `/api/admin/businesses/${id}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ verified: !currentVerified }),
-    });
-    toast.success(!currentVerified ? "Business verified" : "Verification removed");
-    await load();
+    const key = `biz-ver-${id}`;
+    setBusyKey(key);
+    try {
+      await apiFetch(firebaseUser, `/api/admin/businesses/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ verified: !currentVerified }),
+      });
+      toast.success(!currentVerified ? "Business verified" : "Verification removed");
+      await load();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update verification.");
+    } finally {
+      setBusyKey(null);
+    }
   };
 
   const toggleServiceStatus = async (id: number, currentStatus: string) => {
-    const next = currentStatus === "active" ? "paused" : "active";
-    await apiFetch(firebaseUser, `/api/admin/services/${id}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: next }),
-    });
-    toast.success(`Service ${next}`);
-    await load();
+    const key = `svc-${id}`;
+    setBusyKey(key);
+    try {
+      const next = currentStatus === "active" ? "paused" : "active";
+      await apiFetch(firebaseUser, `/api/admin/services/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: next }),
+      });
+      toast.success(`Service ${next}`);
+      await load();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update service status.");
+    } finally {
+      setBusyKey(null);
+    }
   };
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <Card className="backdrop-blur-xl bg-card/85">
         <CardContent className="p-8 text-sm text-muted-foreground">
@@ -126,16 +161,36 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
     awaiting: 0,
   };
 
+  const filteredLogs = (data?.auditLogs || []).filter((log) => {
+    if (!auditFilter.trim()) return true;
+    const q = auditFilter.toLowerCase();
+    return (
+      log.eventType.toLowerCase().includes(q) ||
+      log.summary.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="space-y-6">
       <Card className="backdrop-blur-xl bg-card/85">
-        <CardContent className="p-6">
-          <h1 className="font-display text-2xl font-semibold text-foreground">
-            Platform Administration & Governance
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Monitor accounts, business verification, service capability registries, execution volume, and audit logs. Private conversation payloads remain isolated.
-          </p>
+        <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl font-semibold text-foreground">
+              Platform Administration & Governance
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Monitor accounts, business verification, service capability registries, execution volume, and audit logs. Private conversation payloads remain isolated.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={load}
+            disabled={loading}
+            className="gap-1.5 cursor-pointer self-start"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            <span>{loading ? "Refreshing..." : "Refresh"}</span>
+          </Button>
         </CardContent>
       </Card>
 
@@ -215,10 +270,15 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
                     <Button
                       variant="outline"
                       size="xs"
+                      disabled={busyKey === `user-${u.uid}`}
                       onClick={() => toggleUserStatus(u.uid, u.status)}
                       className="cursor-pointer shrink-0"
                     >
-                      {u.status === "active" ? "Suspend" : "Activate"}
+                      {busyKey === `user-${u.uid}`
+                        ? "Saving..."
+                        : u.status === "active"
+                        ? "Suspend"
+                        : "Activate"}
                     </Button>
                   </div>
                 ))}
@@ -253,6 +313,7 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
                       <Button
                         variant="outline"
                         size="xs"
+                        disabled={busyKey === `biz-ver-${b.id}`}
                         onClick={() => toggleBusinessVerified(b.id, b.verified)}
                         className="cursor-pointer"
                       >
@@ -261,6 +322,7 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
                       <Button
                         variant="outline"
                         size="xs"
+                        disabled={busyKey === `biz-status-${b.id}`}
                         onClick={() => toggleBusinessStatus(b.id, b.status)}
                         className="cursor-pointer"
                       >
@@ -319,6 +381,7 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
                         <Button
                           variant="outline"
                           size="xs"
+                          disabled={busyKey === `svc-${svc.id}`}
                           onClick={() => toggleServiceStatus(svc.id, svc.status)}
                           className="cursor-pointer"
                         >
@@ -333,8 +396,18 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
           </Card>
 
           <Card className="backdrop-blur-xl bg-card/85">
-            <CardHeader>
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <CardTitle className="text-base font-semibold">Security & Audit Logs</CardTitle>
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  type="text"
+                  value={auditFilter}
+                  onChange={(e) => setAuditFilter(e.target.value)}
+                  placeholder="Filter audit logs..."
+                  className="h-8 pl-8 text-xs bg-background/60"
+                />
+              </div>
             </CardHeader>
             <CardContent>
               <Table>
@@ -346,7 +419,7 @@ export function AdminView({ firebaseUser }: { firebaseUser: User }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.auditLogs.slice(0, 15).map((log) => (
+                  {filteredLogs.slice(0, 15).map((log) => (
                     <TableRow key={log.id}>
                       <TableCell className="font-mono text-xs text-primary whitespace-nowrap">
                         {log.eventType}

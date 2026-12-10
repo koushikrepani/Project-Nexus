@@ -1,10 +1,26 @@
 import { useEffect, useState } from "react";
 import { User } from "firebase/auth";
-import { Building2, CheckCircle2, Pause, Play, Plus, ShieldCheck, Terminal, XCircle } from "lucide-react";
+import {
+  Building2,
+  CheckCircle2,
+  Pause,
+  Play,
+  Plus,
+  ShieldCheck,
+  Terminal,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -38,11 +54,19 @@ interface BusinessDashboardData {
 
 export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewProps) {
   const [data, setData] = useState<BusinessDashboardData | null>(null);
+  const [selectedBizId, setSelectedBizId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showRegister, setShowRegister] = useState(false);
   const [showAddService, setShowAddService] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
+
+  const [submittingBiz, setSubmittingBiz] = useState(false);
+  const [submittingSvc, setSubmittingSvc] = useState(false);
+  const [savingEditId, setSavingEditId] = useState<number | null>(null);
+  const [togglingSvcId, setTogglingSvcId] = useState<number | null>(null);
+  const [testingSvcId, setTestingSvcId] = useState<number | null>(null);
+  const [busyReqId, setBusyReqId] = useState<number | null>(null);
 
   const [bizName, setBizName] = useState("");
   const [bizContactPerson, setBizContactPerson] = useState("");
@@ -83,6 +107,13 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
         "/api/business/dashboard"
       );
       setData(res);
+      if (res.businesses.length > 0) {
+        setSelectedBizId((prev) =>
+          prev && res.businesses.some((b) => String(b.id) === prev)
+            ? prev
+            : String(res.businesses[0].id)
+        );
+      }
     } catch (err: any) {
       setError(err.message || "Failed to load business portal.");
     } finally {
@@ -94,48 +125,62 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
     loadDashboard();
   }, [firebaseUser.uid]);
 
+  const activeBiz =
+    data?.businesses.find((b) => String(b.id) === selectedBizId) || data?.businesses[0];
+
   const handleRegisterBusiness = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingBiz) return;
     setError(null);
+    setSubmittingBiz(true);
     try {
-      await apiFetch(firebaseUser, "/api/business/register", {
-        method: "POST",
-        body: JSON.stringify({
-          name: bizName,
-          contactPerson: bizContactPerson,
-          email: bizEmail,
-          contactNumber: bizPhone,
-          address: bizAddress,
-          country: bizCountry,
-          city: bizCity,
-          category: bizCategory,
-          website: bizWebsite,
-          plan: bizPlan,
-        }),
-      });
+      const created = await apiFetch<{ business: BusinessItem }>(
+        firebaseUser,
+        "/api/business/register",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            name: bizName,
+            contactPerson: bizContactPerson,
+            email: bizEmail,
+            contactNumber: bizPhone,
+            address: bizAddress,
+            country: bizCountry,
+            city: bizCity,
+            category: bizCategory,
+            website: bizWebsite,
+            plan: bizPlan,
+          }),
+        }
+      );
       setShowRegister(false);
       setBizName("");
       setBizContactPerson("");
       setBizEmail("");
       setBizPhone("");
       setBizAddress("");
+      setSelectedBizId(String(created.business.id));
       toast.success("Business workspace registered");
       await loadDashboard();
       await onCatalogUpdated();
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setSubmittingBiz(false);
     }
   };
 
   const handlePublishService = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!data?.businesses[0]) return;
+    if (!activeBiz || submittingSvc) return;
     setError(null);
+    setSubmittingSvc(true);
     try {
       await apiFetch(firebaseUser, "/api/business/services", {
         method: "POST",
         body: JSON.stringify({
-          businessId: data.businesses[0].id,
+          businessId: activeBiz.id,
           name: svcName,
           category: svcCategory,
           description: svcDesc,
@@ -156,11 +201,15 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
       await onCatalogUpdated();
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setSubmittingSvc(false);
     }
   };
 
   const handleToggleServiceStatus = async (svc: ServiceItem) => {
     setError(null);
+    setTogglingSvcId(svc.id);
     const nextStatus = svc.status === "active" ? "paused" : "active";
     try {
       await apiFetch(firebaseUser, `/api/business/services/${svc.id}`, {
@@ -172,11 +221,15 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
       await onCatalogUpdated();
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setTogglingSvcId(null);
     }
   };
 
   const handleSaveServiceEdit = async (serviceId: number) => {
     setError(null);
+    setSavingEditId(serviceId);
     try {
       await apiFetch(firebaseUser, `/api/business/services/${serviceId}`, {
         method: "PATCH",
@@ -192,11 +245,15 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
       await onCatalogUpdated();
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setSavingEditId(null);
     }
   };
 
   const handleTestEndpoint = async (serviceId: number) => {
     setTestResult(null);
+    setTestingSvcId(serviceId);
     try {
       const res = await apiFetch<{
         ok: boolean;
@@ -210,6 +267,9 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
       toast.success("Endpoint health check passed");
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setTestingSvcId(null);
     }
   };
 
@@ -218,6 +278,7 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
     status: string,
     note?: string
   ) => {
+    setBusyReqId(actionId);
     try {
       await apiFetch(firebaseUser, `/api/business/requests/${actionId}`, {
         method: "PATCH",
@@ -229,6 +290,9 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
       await loadDashboard();
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setBusyReqId(null);
     }
   };
 
@@ -241,8 +305,6 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
       </Card>
     );
   }
-
-  const activeBiz = data?.businesses[0];
 
   return (
     <div className="space-y-6">
@@ -279,6 +341,25 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {data && data.businesses.length > 1 && (
+              <Select
+                value={String(activeBiz?.id || "")}
+                onValueChange={(v) => {
+                  if (v) setSelectedBizId(v);
+                }}
+              >
+                <SelectTrigger className="w-48 h-9 bg-background/70">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {data.businesses.map((b) => (
+                    <SelectItem key={b.id} value={String(b.id)}>
+                      {b.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             <Button
               variant="outline"
               onClick={() => setShowRegister((v) => !v)}
@@ -366,36 +447,38 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
                   value={bizCountry}
                   onChange={(e) => setBizCountry(e.target.value)}
                 />
-                <select
-                  value={bizCategory}
-                  onChange={(e) => setBizCategory(e.target.value)}
-                  className="h-9 px-3 text-sm bg-background/70 border border-input rounded-lg text-foreground"
-                >
-                  <option value="Home Services">Home Services</option>
-                  <option value="Electrician">Electrician</option>
-                  <option value="Plumber">Plumber</option>
-                  <option value="Airport Transit">Airport Transit</option>
-                  <option value="Hotel">Hotel</option>
-                  <option value="Restaurant">Restaurant</option>
-                  <option value="Professional Services">Professional Services</option>
-                </select>
+                <Select value={bizCategory} onValueChange={(v) => { if (v) setBizCategory(v); }}>
+                  <SelectTrigger className="w-full h-9 bg-background/70">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Home Services">Home Services</SelectItem>
+                    <SelectItem value="Electrician">Electrician</SelectItem>
+                    <SelectItem value="Plumber">Plumber</SelectItem>
+                    <SelectItem value="Airport Transit">Airport Transit</SelectItem>
+                    <SelectItem value="Hotel">Hotel</SelectItem>
+                    <SelectItem value="Restaurant">Restaurant</SelectItem>
+                    <SelectItem value="Professional Services">Professional Services</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Input
                   placeholder="Website URL"
                   value={bizWebsite}
                   onChange={(e) => setBizWebsite(e.target.value)}
                 />
-                <select
-                  value={bizPlan}
-                  onChange={(e) => setBizPlan(e.target.value)}
-                  className="h-9 px-3 text-sm bg-background/70 border border-input rounded-lg text-foreground"
-                >
-                  <option value="Starter">Starter Plan</option>
-                  <option value="Growth">Growth Plan</option>
-                  <option value="Enterprise">Enterprise Plan</option>
-                </select>
+                <Select value={bizPlan} onValueChange={(v) => { if (v) setBizPlan(v); }}>
+                  <SelectTrigger className="w-full h-9 bg-background/70">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Starter">Starter Plan</SelectItem>
+                    <SelectItem value="Growth">Growth Plan</SelectItem>
+                    <SelectItem value="Enterprise">Enterprise Plan</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <Button type="submit" className="cursor-pointer">
-                Create Business Account
+              <Button type="submit" disabled={submittingBiz} className="cursor-pointer">
+                {submittingBiz ? "Creating..." : "Create Business Account"}
               </Button>
             </form>
           </CardContent>
@@ -406,7 +489,7 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
         <Card className="backdrop-blur-xl bg-card/85">
           <CardHeader>
             <CardTitle className="text-base font-semibold">
-              Publish Service, Capabilities & Webhook to Nexus Registry
+              Publish Service, Capabilities & Webhook to Nexus Registry ({activeBiz.name})
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -438,15 +521,16 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
                   className="font-mono"
                 />
                 <div className="grid grid-cols-2 gap-3">
-                  <select
-                    value={svcAuth}
-                    onChange={(e) => setSvcAuth(e.target.value)}
-                    className="h-9 px-3 text-sm bg-background/70 border border-input rounded-lg text-foreground"
-                  >
-                    <option value="api_key">API Key</option>
-                    <option value="oauth2">OAuth 2.0</option>
-                    <option value="webhook">Signed Webhook</option>
-                  </select>
+                  <Select value={svcAuth} onValueChange={(v) => { if (v) setSvcAuth(v); }}>
+                    <SelectTrigger className="w-full h-9 bg-background/70">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="api_key">API Key</SelectItem>
+                      <SelectItem value="oauth2">OAuth 2.0</SelectItem>
+                      <SelectItem value="webhook">Signed Webhook</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <Input
                     placeholder="Pricing Summary"
                     value={svcPricing}
@@ -479,8 +563,8 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
                   className="md:col-span-2"
                 />
               </div>
-              <Button type="submit" className="cursor-pointer">
-                Publish to Discovery & AI Registry
+              <Button type="submit" disabled={submittingSvc} className="cursor-pointer">
+                {submittingSvc ? "Publishing..." : "Publish to Discovery & AI Registry"}
               </Button>
             </form>
           </CardContent>
@@ -566,29 +650,31 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
                       <Button
                         variant="outline"
                         size="sm"
+                        disabled={togglingSvcId === svc.id}
                         onClick={() => handleToggleServiceStatus(svc)}
                         className="gap-1 cursor-pointer"
                       >
                         {svc.status === "active" ? (
                           <>
                             <Pause className="w-3.5 h-3.5 text-amber-500" />
-                            <span>Pause</span>
+                            <span>{togglingSvcId === svc.id ? "Updating..." : "Pause"}</span>
                           </>
                         ) : (
                           <>
                             <Play className="w-3.5 h-3.5 text-emerald-500" />
-                            <span>Activate</span>
+                            <span>{togglingSvcId === svc.id ? "Updating..." : "Activate"}</span>
                           </>
                         )}
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
+                        disabled={testingSvcId === svc.id}
                         onClick={() => handleTestEndpoint(svc.id)}
                         className="gap-1.5 cursor-pointer"
                       >
                         <Terminal className="w-3.5 h-3.5" />
-                        <span>Test Connection</span>
+                        <span>{testingSvcId === svc.id ? "Testing..." : "Test Connection"}</span>
                       </Button>
                     </div>
                   </div>
@@ -615,10 +701,11 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
                       />
                       <Button
                         size="sm"
+                        disabled={savingEditId === svc.id}
                         onClick={() => handleSaveServiceEdit(svc.id)}
                         className="cursor-pointer"
                       >
-                        Save Configuration
+                        {savingEditId === svc.id ? "Saving..." : "Save Configuration"}
                       </Button>
                     </div>
                   )}
@@ -651,87 +738,109 @@ export function BusinessView({ firebaseUser, onCatalogUpdated }: BusinessViewPro
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.requests.map((reqItem) => (
-                  <TableRow key={reqItem.id}>
-                    <TableCell>
-                      <div className="font-medium text-foreground">{reqItem.title}</div>
-                      <div className="text-xs text-muted-foreground">{reqItem.summary}</div>
-                      {reqItem.errorMessage && (
-                        <div className="text-xs text-destructive mt-0.5">
-                          Note: {reqItem.errorMessage}
-                        </div>
-                      )}
-                      {rejectingId === reqItem.id && (
-                        <div className="mt-2 flex items-center gap-2">
-                          <Input
-                            type="text"
-                            placeholder="Reason for declining..."
-                            value={rejectNote}
-                            onChange={(e) => setRejectNote(e.target.value)}
-                            className="h-7 text-xs max-w-xs"
-                          />
-                          <Button
-                            size="xs"
-                            variant="destructive"
-                            onClick={() =>
-                              handleUpdateRequestStatus(
-                                reqItem.id,
-                                "cancelled",
-                                rejectNote || "Declined by provider"
-                              )
-                            }
-                            className="cursor-pointer"
-                          >
-                            Confirm Reject
-                          </Button>
-                          <Button
-                            size="xs"
-                            variant="ghost"
-                            onClick={() => {
-                              setRejectingId(null);
-                              setRejectNote("");
-                            }}
-                            className="cursor-pointer"
-                          >
-                            Cancel
-                          </Button>
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {reqItem.serviceName}
-                    </TableCell>
-                    <TableCell className="text-xs font-medium capitalize text-foreground">
-                      {reqItem.status.replace("_", " ")}
-                    </TableCell>
-                    <TableCell className="text-right space-x-2 whitespace-nowrap">
-                      <Button
-                        variant="outline"
-                        size="xs"
-                        onClick={() => handleUpdateRequestStatus(reqItem.id, "in_progress")}
-                        className="cursor-pointer"
-                      >
-                        Accept / Start
-                      </Button>
-                      <Button
-                        size="xs"
-                        onClick={() => handleUpdateRequestStatus(reqItem.id, "completed")}
-                        className="cursor-pointer"
-                      >
-                        Complete
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="xs"
-                        onClick={() => setRejectingId(reqItem.id)}
-                        className="gap-1 cursor-pointer"
-                      >
-                        <XCircle className="w-3 h-3" />
-                        <span>Reject</span>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {data.requests.map((reqItem) => {
+                  const isTerminal =
+                    reqItem.status === "completed" ||
+                    reqItem.status === "cancelled" ||
+                    reqItem.status === "failed";
+                  return (
+                    <TableRow key={reqItem.id}>
+                      <TableCell>
+                        <div className="font-medium text-foreground">{reqItem.title}</div>
+                        <div className="text-xs text-muted-foreground">{reqItem.summary}</div>
+                        {reqItem.errorMessage && (
+                          <div className="text-xs text-destructive mt-0.5">
+                            Note: {reqItem.errorMessage}
+                          </div>
+                        )}
+                        {rejectingId === reqItem.id && (
+                          <div className="mt-2 flex items-center gap-2">
+                            <Input
+                              type="text"
+                              placeholder="Reason for declining..."
+                              value={rejectNote}
+                              onChange={(e) => setRejectNote(e.target.value)}
+                              className="h-7 text-xs max-w-xs"
+                            />
+                            <Button
+                              size="xs"
+                              variant="destructive"
+                              disabled={busyReqId === reqItem.id}
+                              onClick={() =>
+                                handleUpdateRequestStatus(
+                                  reqItem.id,
+                                  "cancelled",
+                                  rejectNote || "Declined by provider"
+                                )
+                              }
+                              className="cursor-pointer"
+                            >
+                              Confirm Reject
+                            </Button>
+                            <Button
+                              size="xs"
+                              variant="ghost"
+                              onClick={() => {
+                                setRejectingId(null);
+                                setRejectNote("");
+                              }}
+                              className="cursor-pointer"
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {reqItem.serviceName}
+                      </TableCell>
+                      <TableCell className="text-xs font-medium capitalize text-foreground">
+                        {reqItem.status.replace("_", " ")}
+                      </TableCell>
+                      <TableCell className="text-right space-x-2 whitespace-nowrap">
+                        {isTerminal ? (
+                          <span className="text-xs text-muted-foreground font-mono">
+                            Closed
+                          </span>
+                        ) : (
+                          <>
+                            {reqItem.status !== "in_progress" && (
+                              <Button
+                                variant="outline"
+                                size="xs"
+                                disabled={busyReqId === reqItem.id}
+                                onClick={() =>
+                                  handleUpdateRequestStatus(reqItem.id, "in_progress")
+                                }
+                                className="cursor-pointer"
+                              >
+                                Accept / Start
+                              </Button>
+                            )}
+                            <Button
+                              size="xs"
+                              disabled={busyReqId === reqItem.id}
+                              onClick={() => handleUpdateRequestStatus(reqItem.id, "completed")}
+                              className="cursor-pointer"
+                            >
+                              Complete
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              size="xs"
+                              disabled={busyReqId === reqItem.id}
+                              onClick={() => setRejectingId(reqItem.id)}
+                              className="gap-1 cursor-pointer"
+                            >
+                              <XCircle className="w-3 h-3" />
+                              <span>Reject</span>
+                            </Button>
+                          </>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           )}

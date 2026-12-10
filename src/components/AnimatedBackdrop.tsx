@@ -8,15 +8,24 @@ export function AnimatedBackdrop() {
     >
       {/* Subtle architectural coordinate dot matrix */}
       <div
-        className="absolute inset-0 opacity-[0.38] dark:opacity-[0.22]"
+        className="absolute inset-0 opacity-[0.35] dark:opacity-[0.22]"
         style={{
           backgroundImage:
             "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
           backgroundSize: "28px 28px",
           maskImage:
-            "radial-gradient(ellipse 80% 70% at 50% 30%, black 35%, transparent 100%)",
+            "radial-gradient(ellipse 85% 75% at 50% 28%, black 35%, transparent 100%)",
           WebkitMaskImage:
-            "radial-gradient(ellipse 80% 70% at 50% 30%, black 35%, transparent 100%)",
+            "radial-gradient(ellipse 85% 75% at 50% 28%, black 35%, transparent 100%)",
+        }}
+      />
+
+      {/* Top atmospheric zenith sheen */}
+      <div
+        className="absolute inset-x-0 top-0 h-[420px] opacity-60 dark:opacity-45"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 60% at 50% -10%, rgba(59,130,246,0.18), transparent 75%)",
         }}
       />
 
@@ -28,10 +37,10 @@ export function AnimatedBackdrop() {
             "radial-gradient(circle, rgba(59,130,246,0.28) 0%, rgba(37,99,235,0.08) 55%, transparent 75%)",
         }}
         animate={{
-          x: [0, 55, -20, 0],
+          x: [0, 60, -20, 0],
           y: [0, 35, 65, 0],
           scale: [1, 1.08, 0.96, 1],
-          opacity: [0.7, 0.95, 0.75, 0.7],
+          opacity: [0.68, 0.92, 0.72, 0.68],
         }}
         transition={{
           duration: 22,
@@ -51,7 +60,7 @@ export function AnimatedBackdrop() {
           x: [0, -65, 25, 0],
           y: [0, 55, -35, 0],
           scale: [1, 0.94, 1.07, 1],
-          opacity: [0.65, 0.9, 0.68, 0.65],
+          opacity: [0.6, 0.88, 0.65, 0.6],
         }}
         transition={{
           duration: 26,
@@ -79,7 +88,7 @@ export function AnimatedBackdrop() {
         }}
       />
 
-      {/* Kinetic Orbital Vector Rings */}
+      {/* Kinetic Orbital Vector Mesh */}
       <svg
         className="nexus-motion-el absolute inset-0 h-full w-full opacity-[0.18] dark:opacity-[0.22]"
         viewBox="0 0 1440 900"
@@ -137,6 +146,21 @@ export function AnimatedBackdrop() {
             stroke="url(#nexus-arc-2)"
             strokeWidth="0.75"
             strokeDasharray="2 12"
+          />
+        </motion.g>
+
+        <motion.g
+          style={{ transformOrigin: "240px 720px" }}
+          animate={{ rotate: [360, 0] }}
+          transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+        >
+          <circle
+            cx="240"
+            cy="720"
+            r="165"
+            stroke="url(#nexus-arc-2)"
+            strokeWidth="0.8"
+            strokeDasharray="3 11"
           />
         </motion.g>
       </svg>

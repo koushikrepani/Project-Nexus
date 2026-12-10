@@ -1,18 +1,28 @@
 import { useState } from "react";
 import { User } from "firebase/auth";
-import { Bell, Check, Download, LogOut } from "lucide-react";
+import { Bell, Check, Copy, Download, LogOut, Moon, Smartphone, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { apiFetch } from "../lib/api";
 import { NexusUser, NotificationItem, NotificationPrefs } from "../types/nexus";
+import { PWAInstallButton } from "./PWAInstallButton";
 
 interface SettingsViewProps {
   firebaseUser: User;
   user: NexusUser;
   notifications: NotificationItem[];
+  isDark: boolean;
+  onToggleTheme: () => void;
   onProfileUpdated: (updated: NexusUser) => void;
   onMarkNotificationsRead: () => Promise<void>;
   onSignOut: () => Promise<void>;
@@ -55,6 +65,8 @@ export function SettingsView({
   firebaseUser,
   user,
   notifications,
+  isDark,
+  onToggleTheme,
   onProfileUpdated,
   onMarkNotificationsRead,
   onSignOut,
@@ -70,6 +82,9 @@ export function SettingsView({
   );
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [switchingPlan, setSwitchingPlan] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [markingRead, setMarkingRead] = useState(false);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,30 +106,46 @@ export function SettingsView({
       onProfileUpdated(res.user);
       setSavedNotice(true);
       toast.success("Profile settings updated");
+    } catch (err: any) {
+      toast.error(err?.message || "Unable to update profile settings.");
     } finally {
       setSaving(false);
     }
   };
 
   const handleSelectPlan = async (planName: string) => {
-    const res = await apiFetch<{ user: NexusUser }>(firebaseUser, "/api/profile", {
-      method: "PATCH",
-      body: JSON.stringify({ plan: planName }),
-    });
-    onProfileUpdated(res.user);
-    toast.success(`Switched to ${planName} plan`);
+    setSwitchingPlan(planName);
+    try {
+      const res = await apiFetch<{ user: NexusUser }>(firebaseUser, "/api/profile", {
+        method: "PATCH",
+        body: JSON.stringify({ plan: planName }),
+      });
+      onProfileUpdated(res.user);
+      toast.success(`Switched to ${planName} plan`);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update subscription plan.");
+    } finally {
+      setSwitchingPlan(null);
+    }
   };
 
   const handleExportData = async () => {
-    const data = await apiFetch(firebaseUser, "/api/export");
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "project-nexus-personal-export.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Personal data exported");
+    setExporting(true);
+    try {
+      const data = await apiFetch(firebaseUser, "/api/export");
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "project-nexus-personal-export.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Personal data exported");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to export personal data.");
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -126,17 +157,27 @@ export function SettingsView({
               Profile, Notifications & Privacy
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Signed in as {user.email} · Manage preferences, subscription limits, and data export.
+              Signed in as {user.email} · Manage preferences, appearance, subscription limits, and data export.
             </p>
           </div>
-          <Button
-            variant="outline"
-            onClick={onSignOut}
-            className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 cursor-pointer self-start"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
-          </Button>
+          <div className="flex items-center gap-3 self-start">
+            <Button
+              variant="outline"
+              onClick={onToggleTheme}
+              className="gap-2 cursor-pointer"
+            >
+              {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              <span>{isDark ? "Obsidian Dark" : "Pearl Light"}</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={onSignOut}
+              className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
@@ -183,29 +224,31 @@ export function SettingsView({
                 </div>
                 <div>
                   <label className="block text-xs text-muted-foreground mb-1">Time Zone</label>
-                  <select
-                    value={timeZone}
-                    onChange={(e) => setTimeZone(e.target.value)}
-                    className="w-full h-9 px-3 text-sm bg-background/70 border border-input rounded-lg text-foreground"
-                  >
-                    <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                    <option value="America/Los_Angeles">America/Los_Angeles (PT)</option>
-                    <option value="America/New_York">America/New_York (ET)</option>
-                    <option value="Europe/London">Europe/London (GMT)</option>
-                    <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
-                  </select>
+                  <Select value={timeZone} onValueChange={(v) => { if (v) setTimeZone(v); }}>
+                    <SelectTrigger className="w-full h-9 bg-background/70">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Asia/Kolkata">Asia/Kolkata (IST)</SelectItem>
+                      <SelectItem value="America/Los_Angeles">America/Los_Angeles (PT)</SelectItem>
+                      <SelectItem value="America/New_York">America/New_York (ET)</SelectItem>
+                      <SelectItem value="Europe/London">Europe/London (GMT)</SelectItem>
+                      <SelectItem value="Asia/Singapore">Asia/Singapore (SGT)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs text-muted-foreground mb-1">Language</label>
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full h-9 px-3 text-sm bg-background/70 border border-input rounded-lg text-foreground"
-                  >
-                    <option value="English (US)">English (US)</option>
-                    <option value="English (India)">English (India)</option>
-                    <option value="English (UK)">English (UK)</option>
-                  </select>
+                  <Select value={language} onValueChange={(v) => { if (v) setLanguage(v); }}>
+                    <SelectTrigger className="w-full h-9 bg-background/70">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="English (US)">English (US)</SelectItem>
+                      <SelectItem value="English (India)">English (India)</SelectItem>
+                      <SelectItem value="English (UK)">English (UK)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
@@ -266,10 +309,18 @@ export function SettingsView({
             <Button
               variant="link"
               size="sm"
-              onClick={onMarkNotificationsRead}
+              disabled={markingRead || notifications.every((n) => n.isRead)}
+              onClick={async () => {
+                setMarkingRead(true);
+                try {
+                  await onMarkNotificationsRead();
+                } finally {
+                  setMarkingRead(false);
+                }
+              }}
               className="text-xs px-0 h-auto cursor-pointer"
             >
-              Mark all read
+              {markingRead ? "Updating..." : "Mark all read"}
             </Button>
           </CardHeader>
           <CardContent>
@@ -283,7 +334,7 @@ export function SettingsView({
                   <div key={n.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-foreground">{n.title}</span>
-                      <span className="text-muted-foreground">
+                      <span className={n.isRead ? "text-muted-foreground" : "text-primary font-medium"}>
                         {n.isRead ? "Read" : "Unread"}
                       </span>
                     </div>
@@ -307,11 +358,12 @@ export function SettingsView({
           </div>
           <Button
             variant="outline"
+            disabled={exporting}
             onClick={handleExportData}
             className="gap-2 cursor-pointer self-start"
           >
             <Download className="w-4 h-4" />
-            <span>Download Personal Data (JSON)</span>
+            <span>{exporting ? "Exporting..." : "Download Personal Data (JSON)"}</span>
           </Button>
         </CardHeader>
 
@@ -344,14 +396,64 @@ export function SettingsView({
                   <Button
                     variant={active ? "default" : "outline"}
                     onClick={() => handleSelectPlan(plan.name)}
-                    disabled={active}
+                    disabled={active || switchingPlan === plan.name}
                     className="w-full cursor-pointer"
                   >
-                    {active ? "Current Plan" : `Switch to ${plan.name}`}
+                    {active
+                      ? "Current Plan"
+                      : switchingPlan === plan.name
+                      ? "Switching..."
+                      : `Switch to ${plan.name}`}
                   </Button>
                 </div>
               );
             })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Mobile App & Native API Companion */}
+      <Card className="backdrop-blur-xl bg-card/85">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <CardTitle className="text-base font-semibold flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-primary" />
+              <span>Mobile App & Native Companion</span>
+            </CardTitle>
+            <CardDescription>
+              Install Project Nexus directly on Android or iOS as a full-screen mobile app, or connect a native Android client to this backend.
+            </CardDescription>
+          </div>
+          <PWAInstallButton alwaysShowGuide label="Install Mobile App" className="self-start shrink-0" />
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="rounded-xl border border-border bg-background/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-muted-foreground">
+                Live Mobile API Base URL (Firebase Bearer Auth)
+              </div>
+              <div className="text-sm font-mono text-foreground truncate mt-0.5">
+                {typeof window !== "undefined" ? window.location.origin : ""}
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                if (typeof window === "undefined") return;
+                try {
+                  await navigator.clipboard.writeText(window.location.origin);
+                  toast.success("API base URL copied");
+                } catch {
+                  toast.error("Could not copy URL");
+                }
+              }}
+              className="gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Copy URL</span>
+            </Button>
           </div>
         </CardContent>
       </Card>

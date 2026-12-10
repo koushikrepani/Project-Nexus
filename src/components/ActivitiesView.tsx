@@ -3,12 +3,14 @@ import {
   CheckCircle2,
   Download,
   Eye,
+  Plus,
   RotateCcw,
   ShieldAlert,
   Trash2,
   X,
   XCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,6 +31,7 @@ interface ActivitiesViewProps {
   onCancel: (id: number) => Promise<void>;
   onRetry: (id: number) => Promise<void>;
   onDeleteAction: (id: number) => Promise<void>;
+  onCreateReminder: (title: string, dueIso: string) => Promise<void>;
   onToggleReminder: (id: number, status: "upcoming" | "completed" | "cancelled") => Promise<void>;
   onDeleteReminder: (id: number) => Promise<void>;
 }
@@ -48,13 +51,24 @@ export function ActivitiesView({
   onCancel,
   onRetry,
   onDeleteAction,
+  onCreateReminder,
   onToggleReminder,
   onDeleteReminder,
 }: ActivitiesViewProps) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [selectedTask, setSelectedTask] = useState<ActionItem | null>(null);
+  const [busyRemId, setBusyRemId] = useState<number | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
+
+  const [newRemTitle, setNewRemTitle] = useState("");
+  const [newRemDue, setNewRemDue] = useState(() => {
+    const t = new Date(Date.now() + 86400000);
+    return `${t.toISOString().slice(0, 10)}T09:00`;
+  });
+  const [addingRem, setAddingRem] = useState(false);
+
+  const selectedTask = actions.find((a) => a.id === selectedTaskId) || null;
 
   const filtered = actions.filter((a) => {
     const statusOk = statusFilter === "all" || a.status === statusFilter;
@@ -85,6 +99,21 @@ export function ActivitiesView({
     link.download = "nexus-activity-report.csv";
     link.click();
     URL.revokeObjectURL(url);
+    toast.success("Activity CSV exported");
+  };
+
+  const handleAddReminder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newRemTitle.trim() || addingRem) return;
+    setAddingRem(true);
+    try {
+      await onCreateReminder(newRemTitle.trim(), newRemDue);
+      setNewRemTitle("");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to add reminder.");
+    } finally {
+      setAddingRem(false);
+    }
   };
 
   return (
@@ -138,7 +167,7 @@ export function ActivitiesView({
         </CardContent>
       </Card>
 
-      {/* Task Details Inspector */}
+      {/* Live Task Details Inspector */}
       {selectedTask && (
         <Card className="backdrop-blur-xl bg-card/90 border-primary">
           <CardContent className="p-6 space-y-4">
@@ -154,7 +183,7 @@ export function ActivitiesView({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => setSelectedTask(null)}
+                onClick={() => setSelectedTaskId(null)}
                 className="cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -201,6 +230,42 @@ export function ActivitiesView({
                 </div>
               </div>
             )}
+
+            {selectedTask.status === "awaiting_confirmation" && (
+              <div className="flex items-center gap-3 pt-1">
+                <Button
+                  size="sm"
+                  disabled={busyId === selectedTask.id}
+                  onClick={async () => {
+                    setBusyId(selectedTask.id);
+                    try {
+                      await onConfirm(selectedTask.id);
+                    } finally {
+                      setBusyId(null);
+                    }
+                  }}
+                  className="cursor-pointer"
+                >
+                  {busyId === selectedTask.id ? "Executing..." : "Approve & Execute"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busyId === selectedTask.id}
+                  onClick={async () => {
+                    setBusyId(selectedTask.id);
+                    try {
+                      await onCancel(selectedTask.id);
+                    } finally {
+                      setBusyId(null);
+                    }
+                  }}
+                  className="cursor-pointer"
+                >
+                  Cancel Task
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
@@ -208,11 +273,24 @@ export function ActivitiesView({
       {/* Task Execution Table */}
       <Card className="backdrop-blur-xl bg-card/85 overflow-hidden py-0">
         {filtered.length === 0 ? (
-          <CardContent className="p-12 text-center space-y-2">
+          <CardContent className="p-12 text-center space-y-3">
             <p className="text-sm font-medium text-foreground">No matching operations</p>
             <p className="text-xs text-muted-foreground">
               Operations created via Interaction or Service Discovery appear here.
             </p>
+            {(statusFilter !== "all" || search.trim()) && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setStatusFilter("all");
+                  setSearch("");
+                }}
+                className="cursor-pointer"
+              >
+                Clear Filters
+              </Button>
+            )}
           </CardContent>
         ) : (
           <Table>
@@ -276,7 +354,7 @@ export function ActivitiesView({
                       <Button
                         variant="outline"
                         size="icon-xs"
-                        onClick={() => setSelectedTask(act)}
+                        onClick={() => setSelectedTaskId(act.id)}
                         title="Inspect task details"
                         className="cursor-pointer"
                       >
@@ -339,7 +417,16 @@ export function ActivitiesView({
                       <Button
                         variant="outline"
                         size="icon-xs"
-                        onClick={() => onDeleteAction(act.id)}
+                        disabled={busyId === act.id}
+                        onClick={async () => {
+                          setBusyId(act.id);
+                          try {
+                            await onDeleteAction(act.id);
+                            if (selectedTaskId === act.id) setSelectedTaskId(null);
+                          } finally {
+                            setBusyId(null);
+                          }
+                        }}
                         title="Delete task history"
                         className="hover:text-destructive cursor-pointer"
                       >
@@ -354,19 +441,46 @@ export function ActivitiesView({
         )}
       </Card>
 
-      {/* Reminders List */}
+      {/* Reminders List & Quick Create */}
       <Card className="backdrop-blur-xl bg-card/85">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base font-semibold">Reminders</CardTitle>
-          <span className="text-xs font-mono text-muted-foreground tabular-nums">
-            {reminders.length} total
-          </span>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
+          <div className="flex items-center gap-3">
+            <CardTitle className="text-base font-semibold">Reminders</CardTitle>
+            <span className="text-xs font-mono text-muted-foreground tabular-nums">
+              {reminders.length} total
+            </span>
+          </div>
+
+          <form onSubmit={handleAddReminder} className="flex flex-wrap items-center gap-2">
+            <Input
+              type="text"
+              value={newRemTitle}
+              onChange={(e) => setNewRemTitle(e.target.value)}
+              placeholder="New reminder..."
+              className="w-48 h-8 text-xs bg-background/60"
+            />
+            <Input
+              type="datetime-local"
+              value={newRemDue}
+              onChange={(e) => setNewRemDue(e.target.value)}
+              className="w-40 h-8 text-xs bg-background/60 font-mono"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!newRemTitle.trim() || addingRem}
+              className="h-8 gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{addingRem ? "Adding..." : "Add"}</span>
+            </Button>
+          </form>
         </CardHeader>
 
         <CardContent>
           {reminders.length === 0 ? (
             <div className="py-6 text-center text-xs text-muted-foreground">
-              No reminders yet.
+              No reminders yet. Add one above or ask Nexus in Interaction.
             </div>
           ) : (
             <div className="divide-y divide-border/70">
@@ -391,7 +505,15 @@ export function ActivitiesView({
                       <>
                         <Button
                           size="xs"
-                          onClick={() => onToggleReminder(rem.id, "completed")}
+                          disabled={busyRemId === rem.id}
+                          onClick={async () => {
+                            setBusyRemId(rem.id);
+                            try {
+                              await onToggleReminder(rem.id, "completed");
+                            } finally {
+                              setBusyRemId(null);
+                            }
+                          }}
                           className="cursor-pointer"
                         >
                           Done
@@ -399,7 +521,15 @@ export function ActivitiesView({
                         <Button
                           variant="outline"
                           size="xs"
-                          onClick={() => onToggleReminder(rem.id, "cancelled")}
+                          disabled={busyRemId === rem.id}
+                          onClick={async () => {
+                            setBusyRemId(rem.id);
+                            try {
+                              await onToggleReminder(rem.id, "cancelled");
+                            } finally {
+                              setBusyRemId(null);
+                            }
+                          }}
                           className="cursor-pointer"
                         >
                           Cancel
@@ -409,7 +539,15 @@ export function ActivitiesView({
                     <Button
                       variant="outline"
                       size="icon-xs"
-                      onClick={() => onDeleteReminder(rem.id)}
+                      disabled={busyRemId === rem.id}
+                      onClick={async () => {
+                        setBusyRemId(rem.id);
+                        try {
+                          await onDeleteReminder(rem.id);
+                        } finally {
+                          setBusyRemId(null);
+                        }
+                      }}
                       className="hover:text-destructive cursor-pointer"
                       title="Delete reminder"
                     >

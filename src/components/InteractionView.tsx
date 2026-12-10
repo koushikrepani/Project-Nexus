@@ -4,11 +4,14 @@ import {
   Bell,
   BookmarkPlus,
   Calendar,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Globe,
   Laptop,
   MapPin,
+  MessageSquare,
   Mic,
   MicOff,
   Paperclip,
@@ -20,6 +23,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,6 +34,7 @@ import {
   MessageItem,
   ProductItem,
   RealtimeHighlightItem,
+  ServiceItem,
   ServiceProviderItem,
 } from "../types/nexus";
 
@@ -38,6 +43,7 @@ interface InteractionViewProps {
   activeConversationId: number | null;
   messages: MessageItem[];
   actions: ActionItem[];
+  services: ServiceItem[];
   sending: boolean;
   userCity: string;
   onSelectConversation: (id: number | null) => void;
@@ -88,6 +94,7 @@ export function InteractionView({
   activeConversationId,
   messages,
   actions,
+  services,
   sending,
   userCity,
   onSelectConversation,
@@ -109,6 +116,10 @@ export function InteractionView({
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [busyActionId, setBusyActionId] = useState<number | null>(null);
   const [connectingServiceId, setConnectingServiceId] = useState<number | null>(null);
+  const [savingHighlightKey, setSavingHighlightKey] = useState<string | null>(null);
+  const [requestingProvId, setRequestingProvId] = useState<number | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<number | null>(null);
+  const [mobileThreadsOpen, setMobileThreadsOpen] = useState(false);
   const [editableTitles, setEditableTitles] = useState<Record<number, string>>({});
   const [editableParticipants, setEditableParticipants] = useState<Record<number, string>>({});
   const [editableDueIso, setEditableDueIso] = useState<Record<number, string>>({});
@@ -122,6 +133,7 @@ export function InteractionView({
   }, [messages.length, sending]);
 
   const actionById = new Map(actions.map((a) => [a.id, a]));
+  const serviceById = new Map(services.map((s) => [s.id, s]));
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -190,15 +202,59 @@ export function InteractionView({
     await onSendMessage(text, att);
   };
 
+  const handleCopyMessage = async (msgId: number, content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedMsgId(msgId);
+      toast.success("Copied response to clipboard");
+      setTimeout(() => setCopiedMsgId(null), 1800);
+    } catch {
+      toast.error("Unable to copy to clipboard");
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-136px)] min-h-[600px]">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-136px)] min-h-[580px]">
+      {/* Mobile Threads Bar */}
+      <div className="lg:hidden flex items-center justify-between gap-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setMobileThreadsOpen((v) => !v)}
+          className="gap-2 cursor-pointer"
+        >
+          <MessageSquare className="w-4 h-4" />
+          <span>
+            {mobileThreadsOpen ? "Hide Threads" : `Conversations (${conversations.length})`}
+          </span>
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => {
+            onSelectConversation(null);
+            setMobileThreadsOpen(false);
+          }}
+          className="gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>New Thread</span>
+        </Button>
+      </div>
+
       {/* Thread History Panel */}
-      <Card className="lg:col-span-3 backdrop-blur-xl bg-card/85 flex flex-col overflow-hidden py-0 gap-0">
+      <Card
+        className={`lg:col-span-3 backdrop-blur-xl bg-card/85 flex-col overflow-hidden py-0 gap-0 ${
+          mobileThreadsOpen ? "flex max-h-72" : "hidden lg:flex"
+        }`}
+      >
         <CardHeader className="p-4 border-b border-border flex flex-row items-center justify-between gap-2">
           <CardTitle className="text-sm font-semibold">Conversations</CardTitle>
           <Button
             size="sm"
-            onClick={() => onSelectConversation(null)}
+            onClick={() => {
+              onSelectConversation(null);
+              setMobileThreadsOpen(false);
+            }}
             className="h-7 px-2.5 text-xs gap-1 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -223,7 +279,10 @@ export function InteractionView({
                     }`}
                   >
                     <button
-                      onClick={() => onSelectConversation(conv.id)}
+                      onClick={() => {
+                        onSelectConversation(conv.id);
+                        setMobileThreadsOpen(false);
+                      }}
                       className="flex-1 text-left min-w-0 cursor-pointer"
                     >
                       <div
@@ -240,7 +299,7 @@ export function InteractionView({
                     <button
                       onClick={() => onDeleteConversation(conv.id)}
                       title="Delete thread"
-                      className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer"
+                      className="opacity-70 lg:opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -253,7 +312,7 @@ export function InteractionView({
       </Card>
 
       {/* Main Orchestration Canvas */}
-      <Card className="lg:col-span-9 backdrop-blur-xl bg-card/85 flex flex-col overflow-hidden py-0 gap-0">
+      <Card className="lg:col-span-9 backdrop-blur-xl bg-card/85 flex flex-col overflow-hidden py-0 gap-0 min-h-[540px]">
         <div className="px-6 py-4 border-b border-border flex items-center justify-between gap-4">
           <div>
             <h1 className="text-base font-semibold text-foreground">
@@ -318,6 +377,11 @@ export function InteractionView({
 
             const payload = msg.structuredPayload;
             const linkedAction = payload?.actionId ? actionById.get(payload.actionId) : undefined;
+            const liveService = payload?.service?.id ? serviceById.get(payload.service.id) : undefined;
+            const isServiceConnected = liveService
+              ? liveService.connectionStatus === "connected"
+              : Boolean(payload?.service?.isConnected);
+
             const freshnessLabel =
               payload?.dataFreshness === "estimated"
                 ? "Estimated Pricing & Timing"
@@ -334,21 +398,39 @@ export function InteractionView({
               >
                 <Card className="backdrop-blur-xl bg-card/90 border border-border/80">
                   <CardContent className="p-5 space-y-4">
-                    {payload?.intentCategory && (
-                      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-primary">{payload.intentCategory}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{payload.primaryIntent}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{freshnessLabel}</span>
-                        {payload.service && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>Service: {payload.service.name}</span>
-                          </>
+                    <div className="flex items-start justify-between gap-3">
+                      {payload?.intentCategory ? (
+                        <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-primary">{payload.intentCategory}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{payload.primaryIntent}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{freshnessLabel}</span>
+                          {payload.service && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>Service: {payload.service.name}</span>
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <div />
+                      )}
+
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => handleCopyMessage(msg.id, msg.content)}
+                        title="Copy response"
+                        className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                      >
+                        {copiedMsgId === msg.id ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
                         )}
-                      </div>
-                    )}
+                      </Button>
+                    </div>
 
                     <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
                       {msg.content}
@@ -362,54 +444,69 @@ export function InteractionView({
                           <span>Real-Time Results & Actionable Options</span>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {payload.realtimeHighlights.map((item, idx) => (
-                            <div
-                              key={`${item.title}-${idx}`}
-                              className="p-4 rounded-lg border border-border bg-background/55 flex flex-col justify-between gap-3"
-                            >
-                              <div className="space-y-1.5">
-                                <div className="text-xs text-muted-foreground">
-                                  {item.category}
-                                  {item.location ? ` · ${item.location}` : ""}
-                                </div>
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="text-sm font-semibold text-foreground">
-                                    {item.title}
+                          {payload.realtimeHighlights.map((item, idx) => {
+                            const highlightKey = `${msg.id}-${idx}`;
+                            return (
+                              <div
+                                key={`${item.title}-${idx}`}
+                                className="p-4 rounded-lg border border-border bg-background/55 flex flex-col justify-between gap-3"
+                              >
+                                <div className="space-y-1.5">
+                                  <div className="text-xs text-muted-foreground">
+                                    {item.category}
+                                    {item.location ? ` · ${item.location}` : ""}
                                   </div>
-                                  {item.metric && (
-                                    <span className="text-xs font-mono font-semibold text-primary tabular-nums shrink-0">
-                                      {item.metric}
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="text-sm font-semibold text-foreground">
+                                      {item.title}
+                                    </div>
+                                    {item.metric && (
+                                      <span className="text-xs font-mono font-semibold text-primary tabular-nums shrink-0">
+                                        {item.metric}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-muted-foreground leading-relaxed">
+                                    {item.detail}
+                                  </p>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={savingHighlightKey === highlightKey}
+                                    onClick={async () => {
+                                      setSavingHighlightKey(highlightKey);
+                                      try {
+                                        await onCreateRealtimeRequest(item);
+                                      } finally {
+                                        setSavingHighlightKey(null);
+                                      }
+                                    }}
+                                    className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
+                                  >
+                                    <BookmarkPlus className="w-3.5 h-3.5" />
+                                    <span>
+                                      {savingHighlightKey === highlightKey
+                                        ? "Saving..."
+                                        : "Save / Request"}
                                     </span>
+                                  </Button>
+                                  {item.url && (
+                                    <a
+                                      href={item.url}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                    >
+                                      <span>Source</span>
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
                                   )}
                                 </div>
-                                <p className="text-xs text-muted-foreground leading-relaxed">
-                                  {item.detail}
-                                </p>
                               </div>
-                              <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => onCreateRealtimeRequest(item)}
-                                  className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
-                                >
-                                  <BookmarkPlus className="w-3.5 h-3.5" />
-                                  <span>Save / Request</span>
-                                </Button>
-                                {item.url && (
-                                  <a
-                                    href={item.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                                  >
-                                    <span>Source</span>
-                                    <ExternalLink className="w-3 h-3" />
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -482,8 +579,8 @@ export function InteractionView({
                       </div>
                     )}
 
-                    {/* Service Connection Gate */}
-                    {payload?.service && !payload.service.isConnected && (
+                    {/* Live-Aware Service Connection Gate */}
+                    {payload?.service && !isServiceConnected && (
                       <div className="p-4 bg-background/55 border border-border rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
                           <div className="text-sm font-semibold text-foreground">
@@ -750,10 +847,18 @@ export function InteractionView({
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => onCreateProviderRequest(prov)}
+                                disabled={requestingProvId === prov.id}
+                                onClick={async () => {
+                                  setRequestingProvId(prov.id);
+                                  try {
+                                    await onCreateProviderRequest(prov);
+                                  } finally {
+                                    setRequestingProvId(null);
+                                  }
+                                }}
                                 className="w-full cursor-pointer"
                               >
-                                Request Booking
+                                {requestingProvId === prov.id ? "Preparing..." : "Request Booking"}
                               </Button>
                             </div>
                           ))}
@@ -837,9 +942,13 @@ export function InteractionView({
 
           {sending && (
             <Card className="max-w-2xl backdrop-blur-xl bg-card/85">
-              <CardContent className="p-4">
+              <CardContent className="p-4 space-y-2.5">
                 <div className="text-xs font-medium text-primary">
                   Searching live web data, building execution steps, and checking connected capabilities...
+                </div>
+                <div className="space-y-2 animate-pulse">
+                  <div className="h-3 w-4/5 rounded bg-muted" />
+                  <div className="h-3 w-3/5 rounded bg-muted" />
                 </div>
               </CardContent>
             </Card>

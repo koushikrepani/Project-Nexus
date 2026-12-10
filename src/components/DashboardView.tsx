@@ -14,9 +14,17 @@ import {
   Send,
   ShieldAlert,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   ActionItem,
   CalendarEventItem,
@@ -88,6 +96,8 @@ export function DashboardView({
   const [tzInput, setTzInput] = useState(user.timeZone || "Asia/Kolkata");
   const [savingOnboarding, setSavingOnboarding] = useState(false);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [addingReminder, setAddingReminder] = useState(false);
+  const [togglingRemId, setTogglingRemId] = useState<number | null>(null);
 
   const [newRemTitle, setNewRemTitle] = useState("");
   const [newRemDue, setNewRemDue] = useState(() => {
@@ -110,7 +120,13 @@ export function DashboardView({
   const handleSaveOnboarding = async () => {
     setSavingOnboarding(true);
     try {
-      await onCompleteOnboarding(cityInput, countryInput, tzInput);
+      await onCompleteOnboarding(
+        cityInput.trim() || "Bengaluru",
+        countryInput.trim() || "India",
+        tzInput
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save workspace preferences.");
     } finally {
       setSavingOnboarding(false);
     }
@@ -118,9 +134,16 @@ export function DashboardView({
 
   const handleAddReminder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newRemTitle.trim()) return;
-    await onCreateReminder(newRemTitle.trim(), newRemDue);
-    setNewRemTitle("");
+    if (!newRemTitle.trim() || addingReminder) return;
+    setAddingReminder(true);
+    try {
+      await onCreateReminder(newRemTitle.trim(), newRemDue);
+      setNewRemTitle("");
+    } catch (err: any) {
+      toast.error(err?.message || "Unable to create reminder.");
+    } finally {
+      setAddingReminder(false);
+    }
   };
 
   return (
@@ -151,15 +174,18 @@ export function DashboardView({
                 placeholder="Country"
                 className="w-28 h-9"
               />
-              <select
-                value={tzInput}
-                onChange={(e) => setTzInput(e.target.value)}
-                className="h-9 px-3 text-sm bg-background/70 border border-input rounded-lg text-foreground"
-              >
-                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                <option value="America/Los_Angeles">America/Los_Angeles (PT)</option>
-                <option value="Europe/London">Europe/London (GMT)</option>
-              </select>
+              <Select value={tzInput} onValueChange={(v) => { if (v) setTzInput(v); }}>
+                <SelectTrigger className="w-48 h-9 bg-background/70">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Asia/Kolkata">Asia/Kolkata (IST)</SelectItem>
+                  <SelectItem value="America/Los_Angeles">America/Los_Angeles (PT)</SelectItem>
+                  <SelectItem value="America/New_York">America/New_York (ET)</SelectItem>
+                  <SelectItem value="Europe/London">Europe/London (GMT)</SelectItem>
+                  <SelectItem value="Asia/Singapore">Asia/Singapore (SGT)</SelectItem>
+                </SelectContent>
+              </Select>
               <Button
                 onClick={handleSaveOnboarding}
                 disabled={savingOnboarding}
@@ -242,40 +268,63 @@ export function DashboardView({
         </CardContent>
       </Card>
 
-      {/* 4-Column Metric Strip */}
+      {/* 4-Column Interactive Metric Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="backdrop-blur-xl bg-card/80 py-5">
-          <CardContent className="px-5">
-            <div className="text-xs text-muted-foreground">Connected Services</div>
-            <div className="text-2xl font-semibold text-foreground mt-2 font-mono tabular-nums">
-              {connectedCount} / {services.length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="backdrop-blur-xl bg-card/80 py-5">
-          <CardContent className="px-5">
-            <div className="text-xs text-muted-foreground">Awaiting Approval</div>
-            <div className="text-2xl font-semibold text-amber-500 mt-2 font-mono tabular-nums">
-              {pendingActions.length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="backdrop-blur-xl bg-card/80 py-5">
-          <CardContent className="px-5">
-            <div className="text-xs text-muted-foreground">Completed Tasks</div>
-            <div className="text-2xl font-semibold text-emerald-500 mt-2 font-mono tabular-nums">
-              {completedCount}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="backdrop-blur-xl bg-card/80 py-5">
-          <CardContent className="px-5">
-            <div className="text-xs text-muted-foreground">Upcoming Reminders</div>
-            <div className="text-2xl font-semibold text-foreground mt-2 font-mono tabular-nums">
-              {upcomingReminders.length}
-            </div>
-          </CardContent>
-        </Card>
+        <button
+          onClick={() => onNavigate("connections")}
+          className="text-left cursor-pointer group"
+        >
+          <Card className="backdrop-blur-xl bg-card/80 py-5 transition-colors group-hover:border-primary/50">
+            <CardContent className="px-5">
+              <div className="text-xs text-muted-foreground">Connected Services</div>
+              <div className="text-2xl font-semibold text-foreground mt-2 font-mono tabular-nums">
+                {connectedCount} / {services.length}
+              </div>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button
+          onClick={() => onNavigate("activities")}
+          className="text-left cursor-pointer group"
+        >
+          <Card className="backdrop-blur-xl bg-card/80 py-5 transition-colors group-hover:border-primary/50">
+            <CardContent className="px-5">
+              <div className="text-xs text-muted-foreground">Awaiting Approval</div>
+              <div className="text-2xl font-semibold text-amber-500 mt-2 font-mono tabular-nums">
+                {pendingActions.length}
+              </div>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button
+          onClick={() => onNavigate("activities")}
+          className="text-left cursor-pointer group"
+        >
+          <Card className="backdrop-blur-xl bg-card/80 py-5 transition-colors group-hover:border-primary/50">
+            <CardContent className="px-5">
+              <div className="text-xs text-muted-foreground">Completed Tasks</div>
+              <div className="text-2xl font-semibold text-emerald-500 mt-2 font-mono tabular-nums">
+                {completedCount}
+              </div>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button
+          onClick={() => onNavigate("activities")}
+          className="text-left cursor-pointer group"
+        >
+          <Card className="backdrop-blur-xl bg-card/80 py-5 transition-colors group-hover:border-primary/50">
+            <CardContent className="px-5">
+              <div className="text-xs text-muted-foreground">Upcoming Reminders</div>
+              <div className="text-2xl font-semibold text-foreground mt-2 font-mono tabular-nums">
+                {upcomingReminders.length}
+              </div>
+            </CardContent>
+          </Card>
+        </button>
       </section>
 
       {/* Pending Approvals + Upcoming Reminders + Calendar Schedule */}
@@ -370,7 +419,7 @@ export function DashboardView({
               <Button
                 type="submit"
                 size="icon"
-                disabled={!newRemTitle.trim()}
+                disabled={!newRemTitle.trim() || addingReminder}
                 className="h-8 w-8 cursor-pointer shrink-0"
                 title="Add reminder"
               >
@@ -398,7 +447,17 @@ export function DashboardView({
                     <Button
                       variant="outline"
                       size="icon-xs"
-                      onClick={() => onToggleReminder(rem.id, "completed")}
+                      disabled={togglingRemId === rem.id}
+                      onClick={async () => {
+                        setTogglingRemId(rem.id);
+                        try {
+                          await onToggleReminder(rem.id, "completed");
+                        } catch (err: any) {
+                          toast.error(err?.message || "Failed to complete reminder.");
+                        } finally {
+                          setTogglingRemId(null);
+                        }
+                      }}
                       className="cursor-pointer shrink-0 hover:text-emerald-500"
                       title="Mark done"
                     >
@@ -414,14 +473,29 @@ export function DashboardView({
         <Card className="lg:col-span-3 backdrop-blur-xl bg-card/85">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base font-semibold">Schedule</CardTitle>
-            <span className="text-xs text-muted-foreground">Calendar</span>
+            <Button
+              variant="link"
+              size="sm"
+              onClick={() => onQuickPrompt("Schedule a meeting tomorrow at 10 AM")}
+              className="text-xs px-0 h-auto cursor-pointer"
+            >
+              + Schedule
+            </Button>
           </CardHeader>
 
           <CardContent>
             {events.length === 0 ? (
-              <div className="py-10 text-center space-y-2 border border-dashed border-border rounded-lg">
+              <div className="py-8 text-center space-y-3 border border-dashed border-border rounded-lg px-4">
                 <Clock className="w-6 h-6 text-muted-foreground mx-auto" />
-                <p className="text-sm font-medium text-foreground">No events</p>
+                <p className="text-sm font-medium text-foreground">No upcoming events</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onQuickPrompt("Schedule a meeting tomorrow at 10 AM")}
+                  className="cursor-pointer"
+                >
+                  Book First Slot
+                </Button>
               </div>
             ) : (
               <div className="divide-y divide-border/70">

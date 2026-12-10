@@ -1,8 +1,16 @@
 import { useState } from "react";
-import { MapPin, Search, ShieldCheck, Star } from "lucide-react";
+import { Globe, MapPin, Search, ShieldCheck, Star } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ServiceItem, ServiceProviderItem } from "../types/nexus";
 
 interface DiscoverViewProps {
@@ -12,6 +20,7 @@ interface DiscoverViewProps {
   onUpdateCity: (city: string) => Promise<void>;
   onRequestProvider: (provider: ServiceProviderItem) => Promise<void>;
   onConnectService: (serviceId: number) => Promise<void>;
+  onLiveSearchPrompt: (promptText: string) => void;
 }
 
 const CATEGORIES = [
@@ -27,6 +36,16 @@ const CATEGORIES = [
   "Travel",
 ];
 
+const PRESET_CITIES = [
+  "Bengaluru",
+  "Hyderabad",
+  "Mumbai",
+  "San Francisco",
+  "New York",
+  "London",
+  "Singapore",
+];
+
 export function DiscoverView({
   providers,
   services,
@@ -34,12 +53,19 @@ export function DiscoverView({
   onUpdateCity,
   onRequestProvider,
   onConnectService,
+  onLiveSearchPrompt,
 }: DiscoverViewProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [locating, setLocating] = useState(false);
+  const [geoCoords, setGeoCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [geoStatus, setGeoStatus] = useState<string | null>(null);
   const [requestingId, setRequestingId] = useState<number | null>(null);
+  const [connectingSvcId, setConnectingSvcId] = useState<number | null>(null);
+
+  const cityOptions = PRESET_CITIES.includes(userCity)
+    ? PRESET_CITIES
+    : [userCity, ...PRESET_CITIES];
 
   const filteredProviders = providers.filter((p) => {
     const catOk =
@@ -73,16 +99,26 @@ export function DiscoverView({
     setGeoStatus(null);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        setGeoCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setGeoStatus(
           `Location permitted (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`
         );
         setLocating(false);
       },
       () => {
+        setGeoCoords(null);
         setGeoStatus(`Using profile location: ${userCity}`);
         setLocating(false);
       }
     );
+  };
+
+  const triggerLiveDiscovery = () => {
+    const topic = query.trim() || (category !== "All" ? category : "top-rated local services");
+    const locSuffix = geoCoords
+      ? `near coordinates ${geoCoords.lat.toFixed(3)}, ${geoCoords.lng.toFixed(3)} (${userCity})`
+      : `in ${userCity}`;
+    onLiveSearchPrompt(`Find live ${topic} open today ${locSuffix} with pricing and ratings.`);
   };
 
   return (
@@ -98,17 +134,24 @@ export function DiscoverView({
                 Explore connected digital capabilities and verified local businesses near {userCity}.
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <select
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Select
                 value={userCity}
-                onChange={(e) => onUpdateCity(e.target.value)}
-                className="h-9 px-3 text-sm bg-background/70 border border-input rounded-lg text-foreground"
+                onValueChange={(val) => {
+                  if (val) onUpdateCity(val);
+                }}
               >
-                <option value="Bengaluru">Bengaluru</option>
-                <option value="Hyderabad">Hyderabad</option>
-                <option value="San Francisco">San Francisco</option>
-                <option value="London">London</option>
-              </select>
+                <SelectTrigger className="w-40 h-9 bg-background/70">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {cityOptions.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Button
                 variant="outline"
                 onClick={handleUseLocation}
@@ -118,10 +161,21 @@ export function DiscoverView({
                 <MapPin className="w-4 h-4 text-primary" />
                 <span>{locating ? "Checking..." : "Use GPS"}</span>
               </Button>
+              <Button
+                onClick={triggerLiveDiscovery}
+                className="h-9 gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Globe className="w-4 h-4" />
+                <span>Live Search</span>
+              </Button>
             </div>
           </div>
 
-          {geoStatus && <div className="text-xs text-emerald-500">{geoStatus}</div>}
+          {geoStatus && (
+            <div className="text-xs text-emerald-500 flex items-center gap-2">
+              <span>{geoStatus}</span>
+            </div>
+          )}
 
           <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
             <div className="relative flex-1 max-w-md">
@@ -167,8 +221,27 @@ export function DiscoverView({
 
         {filteredProviders.length === 0 ? (
           <Card className="backdrop-blur-xl bg-card/80">
-            <CardContent className="p-10 text-center text-sm text-muted-foreground">
-              No local providers match the current filter. Try asking in Interaction for live local results anywhere.
+            <CardContent className="p-10 text-center space-y-3">
+              <p className="text-sm text-muted-foreground">
+                No catalog providers match the current filter in {userCity}.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setCategory("All");
+                    setQuery("");
+                  }}
+                  className="cursor-pointer"
+                >
+                  Clear Filters
+                </Button>
+                <Button size="sm" onClick={triggerLiveDiscovery} className="gap-1.5 cursor-pointer">
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Search Live Web in {userCity}</span>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ) : (
@@ -203,6 +276,8 @@ export function DiscoverView({
                       setRequestingId(prov.id);
                       try {
                         await onRequestProvider(prov);
+                      } catch (err: any) {
+                        toast.error(err?.message || "Failed to prepare request.");
                       } finally {
                         setRequestingId(null);
                       }
@@ -260,10 +335,20 @@ export function DiscoverView({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => onConnectService(svc.id)}
+                      disabled={connectingSvcId === svc.id}
+                      onClick={async () => {
+                        setConnectingSvcId(svc.id);
+                        try {
+                          await onConnectService(svc.id);
+                        } catch (err: any) {
+                          toast.error(err?.message || "Failed to connect service.");
+                        } finally {
+                          setConnectingSvcId(null);
+                        }
+                      }}
                       className="h-7 px-3 text-xs cursor-pointer"
                     >
-                      Connect
+                      {connectingSvcId === svc.id ? "Connecting..." : "Connect"}
                     </Button>
                   )}
                 </div>
