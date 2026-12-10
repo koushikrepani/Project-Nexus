@@ -1,0 +1,6 @@
+{
+  "name": "Project Nexus",
+  "description": "Universal interaction platform connecting people, digital services, applications, and businesses through one intelligent, permission-gated workspace.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

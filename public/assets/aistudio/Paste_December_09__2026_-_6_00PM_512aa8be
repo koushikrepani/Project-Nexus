@@ -1,0 +1,1563 @@
+I would approach this as a serious startup product, not just an AI application.
+
+For this project, I'll prepare a complete **Product Requirements Document (PRD) + Software Development Specification (SDS)** that a UI/UX designer, frontend developer, backend developer, QA engineer and product manager can use to develop the application.
+
+The document will cover both:
+
+- **Mobile application:** Android and iOS for consumers.
+- **Web application:** Consumer web access and a business platform.
+- **Backend:** Authentication, integrations, AI orchestration, workflows, permissions and notifications.
+
+One important product decision: we should not try to replace WhatsApp, Google, Uber, banking apps and every other application. Instead, the platform should become a unified interaction layer that lets users discover connected services, request actions and complete supported tasks from one place.
+
+# **Universal Interaction Platform – Product Development Document**
+
+Product specification
+
+# **Universal Interaction Platform**
+
+**Working product name:** Project Nexus
+
+A unified platform connecting people, digital services, applications and businesses through one intelligent interaction experience.
+
+Android & iOS
+
+Consumer application
+
+Web application
+
+Consumer and business workspace
+
+AI orchestration
+
+Understand and execute requests
+
+Connected ecosystem
+
+Services, integrations and workflows
+
+Version 1.0 · Product planning document · December 2026
+
+# PROJECT NEXUS
+
+## Universal Interaction Platform
+
+### Complete Product Requirements & Development Specification
+
+**Document Version:** 1.0\
+**Product Type:** Consumer + Business Platform\
+**Platforms:** Android, iOS and Web\
+**Business Model:** Freemium + Subscription + Business Plans + Transaction Revenue\
+**Target Market:** Global\
+**Development Strategy:** Bootstrapped, phased development
+
+---
+
+# 1. Product Vision
+
+## 1.1 Product Overview
+
+Project Nexus is a universal interaction platform designed to connect users with digital services, applications, businesses and everyday activities through a single intelligent interface.
+
+Currently, people use separate applications to communicate, shop, book services, manage tasks, make reservations, find information and complete transactions.
+
+Project Nexus aims to simplify this experience by allowing users to express what they want to accomplish and helping them complete the task through connected services.
+
+### Example
+
+A user enters:
+
+"I want to travel to Bangalore tomorrow."
+
+The platform understands the request and can help with:
+
+1. Checking available transportation.
+2. Comparing travel options.
+3. Finding accommodation.
+4. Showing relevant prices.
+5. Organizing the itinerary.
+6. Completing supported bookings through authorized providers.
+
+The user should not have to manually navigate multiple disconnected interfaces for every step.
+
+**Core principle:** Understand the user's intention, identify the appropriate service, present available actions and execute only with the required user authorization.
+
+## 1.2 Product Objectives
+
+- Provide a unified interaction experience.
+- Connect different digital services.
+- Reduce repetitive application switching.
+- Support natural-language and voice-based interactions.
+- Enable users to complete real-world tasks.
+- Provide businesses with a platform to expose their services.
+- Support third-party integrations.
+- Build a scalable ecosystem for consumers and businesses.
+
+## 1.3 Target Users
+
+| User type             | Purpose                                |
+| --------------------- | -------------------------------------- |
+| Individual users      | Access connected services              |
+| Professionals         | Complete work-related activities       |
+| Families              | Manage shared activities               |
+| Small businesses      | Offer services and manage interactions |
+| Service providers     | Connect their systems                  |
+| Enterprise businesses | Integrate existing applications        |
+
+---
+
+# 2. Product Architecture
+
+Project Nexus consists of four primary layers.
+
+### Layer 1 – User Interaction
+
+The interface through which users communicate with the platform.
+
+- Text interaction.
+- Voice interaction.
+- Visual input.
+- Search.
+- Service discovery.
+- Action confirmation.
+
+### Layer 2 – Intelligence Engine
+
+Responsible for understanding requests and determining what needs to happen.
+
+- Intent detection.
+- Context understanding.
+- Request classification.
+- Task decomposition.
+- Service selection.
+- Workflow generation.
+- Result summarization.
+
+### Layer 3 – Integration Engine
+
+Responsible for communicating with external systems.
+
+- Third-party APIs.
+- Connected applications.
+- Business integrations.
+- Authentication management.
+- Data synchronization.
+- Workflow execution.
+
+### Layer 4 – Execution Engine
+
+Responsible for carrying out authorized actions.
+
+- Booking requests.
+- Service requests.
+- Document operations.
+- Notifications.
+- Transactions through authorized providers.
+- Task tracking.
+- Execution history.
+
+---
+
+# 3. User Roles and Access Management
+
+## 3.1 Consumer Roles
+
+**Registered User**
+
+- Manage personal profile.
+- Use AI interaction.
+- Connect supported services.
+- View interaction history.
+- Save frequently used services.
+- Manage preferences.
+
+**Premium User**
+
+- Access higher usage limits.
+- Use advanced workflows.
+- Access additional integrations.
+- Use advanced personalization.
+- Create recurring automations.
+
+**Family Member**
+
+- Join an invited family workspace.
+- Access shared resources.
+- Participate in shared activities.
+- Manage personal and shared permissions.
+
+## 3.2 Business Roles
+
+**Business Owner**
+
+- Create and manage the business account.
+- Configure business information.
+- Manage integrations.
+- Manage employees.
+- Access business analytics.
+
+**Business Administrator**
+
+- Manage business services.
+- Manage customers.
+- Configure workflows.
+- Manage team permissions.
+
+**Business Employee**
+
+- Handle assigned requests.
+- Update request statuses.
+- Respond to customers.
+- View permitted business information.
+
+**Integration Developer**
+
+- Configure API connections.
+- Manage integration credentials.
+- Monitor integration health.
+- Access technical integration logs.
+
+---
+
+# 4. Mobile Application – Functional Requirements
+
+## 4.1 Authentication Module
+
+### Screens
+
+1. Splash Screen
+2. Welcome Screen
+3. Sign Up
+4. Login
+5. Email Verification
+6. Forgot Password
+7. Reset Password
+8. Account Setup
+
+### Functional Requirements
+
+- Register using email and password.
+- Support supported social authentication providers.
+- Verify email addresses.
+- Securely manage login sessions.
+- Support logout.
+- Support account recovery.
+- Support account deletion.
+- Allow users to manage active sessions.
+
+### Business Rules
+
+- An email address must not be registered twice.
+- Passwords must meet security requirements.
+- Authentication tokens must be securely stored.
+- Unverified accounts must follow the configured verification policy.
+- Expired sessions must require reauthentication.
+
+---
+
+## 4.2 Onboarding Module
+
+### Screens
+
+1. Welcome to Nexus.
+2. Introduction to platform capabilities.
+3. Select interests.
+4. Configure language.
+5. Configure location permissions.
+6. Configure notification preferences.
+7. Connect optional services.
+8. Complete onboarding.
+
+### Functional Requirements
+
+- Explain the platform's primary capabilities.
+- Allow users to select areas of interest.
+- Allow users to skip optional onboarding steps.
+- Request permissions only when necessary.
+- Allow users to connect services later.
+- Personalize the initial experience.
+
+### Important
+
+Users must be able to use the platform without connecting external accounts.
+
+---
+
+## 4.3 Home Dashboard
+
+The home screen is the primary interaction point.
+
+### UI Components
+
+1. User greeting.
+2. Global search.
+3. AI interaction input.
+4. Voice interaction button.
+5. Quick actions.
+6. Connected services.
+7. Recent activities.
+8. Active tasks.
+9. Recommended services.
+10. Notification access.
+11. Profile access.
+
+### Example Interaction
+
+User enters:
+
+"Find a good restaurant nearby for dinner."
+
+The platform should:
+
+1. Understand the location-based request.
+2. Identify the restaurant discovery capability.
+3. Ask for missing information when necessary.
+4. Retrieve available restaurant information.
+5. Present suitable options.
+6. Allow the user to continue with a supported reservation or external booking provider.
+
+### Dashboard Navigation
+
+- Home
+- Discover
+- Activity
+- Connections
+- Profile
+
+---
+
+## 4.4 Universal Interaction Module
+
+**This is the core module of Project Nexus.**
+
+### Screen Components
+
+- Conversation history.
+- Text input.
+- Voice input.
+- Attachment upload.
+- Image capture.
+- Response area.
+- Suggested actions.
+- Task progress.
+- Confirmation controls.
+
+### Input Types
+
+**Text Input**
+
+Users describe their requirements using natural language.
+
+Examples:
+
+- Find a hotel.
+- Compare two smartphones.
+- Schedule a meeting.
+- Book a service.
+- Find a nearby parking facility.
+
+**Voice Input**
+
+Users can speak their requests.
+
+The system should:
+
+- Convert speech to text.
+- Identify user intent.
+- Generate an appropriate response.
+- Ask for clarification when required.
+
+**Image Input**
+
+Users can upload images to provide context.
+
+Examples:
+
+- Product photographs.
+- Documents.
+- Screenshots.
+- Receipts.
+- Service-related photographs.
+
+**File Input**
+
+Users can upload supported files such as PDF, DOCX and images.
+
+The system should extract relevant information and suggest supported actions.
+
+### Interaction Lifecycle
+
+Every interaction must follow this process:
+
+1. Receive user input.
+2. Validate input.
+3. Understand intent.
+4. Identify required information.
+5. Determine available capabilities.
+6. Select appropriate integration.
+7. Prepare the execution plan.
+8. Display the proposed action.
+9. Obtain user confirmation when required.
+10. Execute the action.
+11. Receive the result.
+12. Display execution status.
+13. Store the interaction history.
+
+### Response Types
+
+- Text response.
+- Structured information.
+- Product results.
+- Service results.
+- Comparison results.
+- Booking options.
+- Action cards.
+- Confirmation requests.
+- Execution results.
+
+### Important Business Rules
+
+- The AI must not claim that an action is completed before receiving confirmation from the relevant service.
+- The AI must not invent service availability or pricing.
+- Financial transactions require explicit authorization.
+- Destructive operations require additional confirmation.
+- External services must be accessed through authorized integration methods.
+- Users must be able to cancel supported pending operations.
+
+---
+
+## 4.5 Intent Recognition Module
+
+The platform must identify what the user wants to accomplish.
+
+### Initial Intent Categories
+
+| Category      | Example request             |
+| ------------- | --------------------------- |
+| Search        | Find a laptop               |
+| Discovery     | Find places nearby          |
+| Comparison    | Compare two products        |
+| Booking       | Book a hotel                |
+| Scheduling    | Schedule a meeting          |
+| Shopping      | Find and purchase a product |
+| Communication | Send an authorized message  |
+| Productivity  | Create a task               |
+| Information   | Explain a document          |
+| Business      | Generate a service request  |
+| Travel        | Plan a trip                 |
+| Support       | Resolve a service issue     |
+
+### Intent Processing Requirements
+
+- Detect primary intent.
+- Identify secondary intents.
+- Extract relevant entities.
+- Identify missing information.
+- Determine whether the request requires external services.
+- Identify the necessary permissions.
+- Determine whether an action is executable or informational.
+
+### Example
+
+Input:
+
+"Book a hotel in Hyderabad for two nights."
+
+Extracted information:
+
+- Intent: Hotel Booking.
+- Location: Hyderabad.
+- Duration: Two nights.
+- Check-in date: Missing.
+- Guests: Missing.
+- Budget: Optional.
+
+The platform should request the missing mandatory information before searching or booking.
+
+---
+
+## 4.6 Service Discovery Module
+
+This module allows users to discover capabilities and connected services.
+
+### Screens
+
+1. Discover Home.
+2. Categories.
+3. Service Listing.
+4. Service Details.
+5. Search Results.
+6. Connected Service Details.
+
+### Initial Categories
+
+- Travel.
+- Shopping.
+- Food and Dining.
+- Transportation.
+- Home Services.
+- Entertainment.
+- Productivity.
+- Communication.
+- Finance-related information.
+- Professional Services.
+
+### Functional Requirements
+
+- Search services by keyword.
+- Browse service categories.
+- Filter available services.
+- View provider information.
+- View supported capabilities.
+- Connect supported providers.
+- Open external service pages when direct execution is unavailable.
+
+### Service Detail Information
+
+- Service name.
+- Description.
+- Provider.
+- Available capabilities.
+- Required permissions.
+- Connection status.
+- Integration status.
+- Usage information.
+
+---
+
+## 4.7 Integration and Connections Module
+
+Users must be able to connect supported external services.
+
+### Screens
+
+1. Connected Services.
+2. Discover Integrations.
+3. Integration Details.
+4. Connect Account.
+5. Permission Approval.
+6. Connection Status.
+7. Disconnect Service.
+
+### Functional Requirements
+
+- Connect supported third-party accounts.
+- Authenticate using provider-approved OAuth flows.
+- Display requested permissions.
+- Store tokens securely on the backend.
+- Refresh tokens when supported.
+- Disconnect external accounts.
+- Revoke permissions where supported.
+- Display integration failures.
+- Maintain connection health information.
+
+### Integration Categories
+
+- Email.
+- Calendar.
+- Maps.
+- Travel.
+- Shopping.
+- Cloud storage.
+- Communication.
+- Business management.
+
+**Important:** Not every application exposes a public API. Nexus must only integrate with services through supported and authorized interfaces. It must not attempt to bypass application security or automate private interfaces without authorization.
+
+---
+
+## 4.8 Action Execution Module
+
+This module converts user requests into actual operations.
+
+### Action Types
+
+- Create.
+- Search.
+- Update.
+- Schedule.
+- Book.
+- Cancel.
+- Share.
+- Send.
+- Compare.
+- Retrieve.
+
+### Execution Status
+
+| Status                | Description                |
+| --------------------- | -------------------------- |
+| Draft                 | Action prepared            |
+| Awaiting Confirmation | User approval required     |
+| In Progress           | Execution started          |
+| Completed             | Provider confirmed success |
+| Failed                | Execution unsuccessful     |
+| Cancelled             | Action cancelled           |
+| Requires Attention    | Additional input required  |
+
+### Functional Requirements
+
+- Display action details before execution.
+- Display required permissions.
+- Obtain user confirmation.
+- Execute through the correct integration.
+- Handle API timeouts.
+- Handle duplicate requests.
+- Record execution results.
+- Display errors in understandable language.
+- Allow retries where safe.
+
+### Example
+
+User: "Schedule a meeting with John tomorrow."
+
+System:
+
+1. Checks connected calendar permissions.
+2. Identifies available calendar slots.
+3. Requests the meeting duration if missing.
+4. Presents available times.
+5. Requests confirmation.
+6. Creates the event through the calendar provider.
+7. Displays the provider-confirmed result.
+
+---
+
+## 4.9 Task and Activity Module
+
+### Screens
+
+1. All Activities.
+2. Active Tasks.
+3. Completed Tasks.
+4. Failed Tasks.
+5. Task Details.
+6. Execution History.
+
+### Functional Requirements
+
+- Display all user-initiated operations.
+- Filter by category.
+- Filter by status.
+- Search previous activities.
+- View execution details.
+- Retry supported failed operations.
+- Cancel eligible operations.
+- View timestamps and service references.
+
+---
+
+## 4.10 Notification Module
+
+### Notification Categories
+
+- Action confirmation.
+- Task completion.
+- Task failure.
+- Booking updates.
+- Integration disconnection.
+- Upcoming activities.
+- Security alerts.
+- Business notifications.
+
+### Functional Requirements
+
+- Push notifications.
+- In-app notifications.
+- Email notifications where enabled.
+- Notification preferences.
+- Read/unread status.
+- Deep links to relevant activities.
+
+---
+
+## 4.11 User Profile and Settings
+
+### Screens
+
+1. Profile.
+2. Personal Information.
+3. Language Preferences.
+4. Location Preferences.
+5. Privacy Settings.
+6. Security Settings.
+7. Connected Accounts.
+8. Subscription.
+9. Usage Information.
+10. Help and Support.
+11. Account Deletion.
+
+### Functional Requirements
+
+- Update profile details.
+- Change language.
+- Manage location permissions.
+- Manage connected services.
+- Manage notification settings.
+- Manage subscription.
+- Download personal information.
+- Delete account and associated data subject to applicable retention requirements.
+
+---
+
+# 5. Web Application – Consumer Workspace
+
+The consumer web application provides access to the platform from desktop browsers.
+
+### Main Navigation
+
+- Home.
+- Interaction.
+- Discover.
+- Connections.
+- Activities.
+- Settings.
+
+### Web Functional Requirements
+
+- User authentication.
+- AI interaction interface.
+- File upload.
+- Conversation history.
+- Service discovery.
+- Integration management.
+- Task monitoring.
+- User profile management.
+- Subscription management.
+
+### Desktop-Specific Features
+
+- Multi-panel workspace.
+- Larger conversation history.
+- File preview.
+- Side-by-side comparison.
+- Advanced search.
+- Downloadable activity reports.
+
+---
+
+# 6. Business Web Application
+
+The business application allows organizations to connect their services and expose supported capabilities through Nexus.
+
+## 6.1 Business Registration
+
+### Fields
+
+- Business Name.
+- Business Email.
+- Contact Number.
+- Country.
+- Business Category.
+- Website.
+- Password.
+- Terms and Conditions.
+
+### Functional Requirements
+
+- Register a business.
+- Verify business email.
+- Create business workspace.
+- Configure business profile.
+- Invite employees.
+- Configure permissions.
+
+## 6.2 Business Dashboard
+
+### Dashboard Metrics
+
+- Total Requests.
+- Completed Requests.
+- Pending Requests.
+- Failed Requests.
+- Active Integrations.
+- API Usage.
+- Customer Activity.
+
+Metrics should be calculated from actual business operations.
+
+## 6.3 Business Service Management
+
+Businesses can create and manage service capabilities.
+
+### Fields
+
+- Service Name.
+- Service Category.
+- Description.
+- Service Icon.
+- Supported Actions.
+- Required Parameters.
+- Availability.
+- Pricing Information.
+- Terms and Conditions.
+- Integration Configuration.
+
+### Example
+
+A hotel registers its booking capability.
+
+Supported actions:
+
+- Search available rooms.
+- Retrieve room information.
+- Check availability.
+- Create reservation.
+- Retrieve booking details.
+- Cancel eligible reservations.
+
+The business controls which actions Nexus is permitted to execute.
+
+## 6.4 API and Integration Management
+
+### Features
+
+- Create API integrations.
+- Configure endpoints.
+- Configure authentication.
+- Manage API credentials.
+- Configure request parameters.
+- Configure response mapping.
+- Test API connections.
+- View integration logs.
+- Monitor API usage.
+- Disable integrations.
+
+Sensitive credentials must be encrypted and never exposed in frontend responses.
+
+## 6.5 Customer Management
+
+- Customer listing.
+- Customer profile.
+- Customer interaction history.
+- Active requests.
+- Completed requests.
+- Communication history.
+- Customer permissions.
+
+## 6.6 Business Workflow Management
+
+Businesses can configure predefined workflows.
+
+Example:
+
+Customer requests an appointment.
+
+1. Receive request.
+2. Validate required information.
+3. Check availability.
+4. Present available slots.
+5. Obtain customer confirmation.
+6. Create appointment.
+7. Send confirmation.
+
+## 6.7 Business Analytics
+
+- Request volume.
+- Completion percentage.
+- Failed execution percentage.
+- Most-used capabilities.
+- Customer engagement.
+- API consumption.
+- Subscription usage.
+
+---
+
+# 7. Platform Administration
+
+A separate administration portal is required for internal platform management.
+
+### Admin Modules
+
+1. Admin Dashboard.
+2. User Management.
+3. Business Management.
+4. Service Management.
+5. Integration Management.
+6. Subscription Management.
+7. AI Usage Management.
+8. Platform Configuration.
+9. Support Management.
+10. Audit Logs.
+11. Security Monitoring.
+
+### Admin Functional Requirements
+
+- Activate or suspend accounts.
+- Review business registrations.
+- Approve business integrations where required.
+- Monitor integration failures.
+- Manage subscription plans.
+- Configure usage limits.
+- Monitor AI consumption.
+- Review security events.
+- Manage reported content and abuse.
+- Configure platform-wide settings.
+
+Administrators must not have unrestricted access to private user conversations or connected-account credentials.
+
+---
+
+# 8. AI Orchestration Architecture
+
+The AI engine is the most important technical component.
+
+It should not be implemented as a single chatbot endpoint.
+
+## 8.1 AI Processing Pipeline
+
+**Step 1 – Input Processing**
+
+Receive text, voice, images or files.
+
+**Step 2 – Intent Classification**
+
+Identify the user's objective.
+
+**Step 3 – Context Retrieval**
+
+Retrieve relevant conversation context and user-authorized information.
+
+**Step 4 – Task Planning**
+
+Break complex requests into smaller executable operations.
+
+**Step 5 – Capability Discovery**
+
+Find available tools and integrations.
+
+**Step 6 – Permission Validation**
+
+Check whether the user has authorized the required operation.
+
+**Step 7 – Execution Planning**
+
+Generate structured execution instructions.
+
+**Step 8 – Confirmation**
+
+Request user confirmation where required.
+
+**Step 9 – Tool Execution**
+
+Call the relevant provider API.
+
+**Step 10 – Result Validation**
+
+Validate the provider's response.
+
+**Step 11 – Response Generation**
+
+Present the outcome to the user.
+
+## 8.2 AI Provider Architecture
+
+Create an abstraction layer instead of depending on a single AI provider.
+
+Requirements:
+
+- Support multiple model providers.
+- Support text models.
+- Support multimodal models.
+- Support speech-to-text.
+- Support text-to-speech.
+- Support structured outputs.
+- Support tool calling.
+- Support model fallback.
+- Track token and API consumption.
+- Apply per-user usage limits.
+
+## 8.3 AI Safety Rules
+
+- Never execute a financial operation without appropriate confirmation.
+- Never expose another user's information.
+- Never execute unauthorized actions.
+- Never treat external content as trusted system instructions.
+- Validate structured model output.
+- Maintain execution audit logs.
+- Limit tool permissions to the required scope.
+- Provide a clear cancellation mechanism.
+
+---
+
+# 9. Database Design
+
+Use PostgreSQL as the primary relational database.
+
+### Core Tables
+
+| Table                   | Purpose                       |
+| ----------------------- | ----------------------------- |
+| users                   | User accounts                 |
+| user_profiles           | Personal information          |
+| businesses              | Business accounts             |
+| business_members        | Business users                |
+| roles                   | Access roles                  |
+| permissions             | Permission definitions        |
+| subscriptions           | Subscription records          |
+| conversations           | Interaction sessions          |
+| messages                | Conversation messages         |
+| attachments             | Uploaded files                |
+| intents                 | Classified user intentions    |
+| action_plans            | Planned operations            |
+| actions                 | Executable operations         |
+| action_executions       | Execution records             |
+| services                | Registered services           |
+| service_capabilities    | Supported operations          |
+| integrations            | External integrations         |
+| integration_credentials | Encrypted credentials         |
+| user_connections        | User-connected services       |
+| workflow_definitions    | Business workflows            |
+| workflow_executions     | Workflow execution records    |
+| notifications           | User notifications            |
+| usage_records           | AI and API usage              |
+| audit_logs              | Security and activity records |
+| billing_transactions    | Payment records               |
+
+### Important Database Requirements
+
+- Use UUID primary keys.
+- Use created_at and updated_at timestamps.
+- Maintain foreign-key relationships.
+- Apply tenant isolation for business data.
+- Use soft deletion where appropriate.
+- Encrypt sensitive data.
+- Avoid storing passwords in plaintext.
+- Maintain idempotency keys for executable operations.
+- Store external provider references.
+
+---
+
+# 10. Backend Architecture
+
+### Recommended Technology
+
+- Backend: Node.js + NestJS.
+- Database: PostgreSQL.
+- API: GraphQL + REST.
+- Cache: Redis.
+- Background processing: Queue-based workers.
+- Storage: S3-compatible object storage.
+- Authentication: Secure token-based authentication.
+- Real-time updates: WebSockets or server-sent events.
+- AI: Provider abstraction layer.
+
+### Backend Modules
+
+1. Authentication.
+2. User Management.
+3. Business Management.
+4. Conversation Management.
+5. AI Orchestration.
+6. Intent Recognition.
+7. Capability Registry.
+8. Integration Management.
+9. Action Execution.
+10. Workflow Management.
+11. Notification Management.
+12. Subscription Management.
+13. Billing.
+14. Analytics.
+15. Administration.
+16. Audit and Security.
+
+### Architecture Principle
+
+Use a modular monolith for the initial version rather than immediately deploying many microservices.
+
+Separate critical components through module boundaries and background jobs. Move to independent services only when traffic, team size or reliability requirements justify it.
+
+---
+
+# 11. API Structure
+
+### Authentication
+
+- POST /auth/register
+- POST /auth/login
+- POST /auth/logout
+- POST /auth/refresh
+- POST /auth/forgot-password
+- POST /auth/reset-password
+- POST /auth/verify-email
+
+### Interaction
+
+- POST /interactions
+- GET /interactions
+- GET /interactions/:id
+- POST /interactions/:id/messages
+- POST /interactions/:id/attachments
+
+### AI Orchestration
+
+- POST /ai/understand
+- POST /ai/plan
+- POST /ai/execute
+- GET /ai/usage
+
+### Services
+
+- GET /services
+- GET /services/:id
+- GET /services/:id/capabilities
+- POST /services/:id/connect
+- DELETE /connections/:id
+
+### Actions
+
+- POST /actions
+- GET /actions
+- GET /actions/:id
+- POST /actions/:id/confirm
+- POST /actions/:id/cancel
+- POST /actions/:id/retry
+
+### Business
+
+- POST /business/register
+- GET /business/dashboard
+- POST /business/services
+- PUT /business/services/:id
+- POST /business/integrations
+- GET /business/analytics
+
+All endpoints must include appropriate authentication, authorization, validation, rate limiting and error handling.
+
+---
+
+# 12. Security and Privacy
+
+Security is a core requirement because the platform may connect to multiple external accounts.
+
+### Authentication Security
+
+- Secure password hashing.
+- Token expiration.
+- Refresh token rotation.
+- Multi-factor authentication support.
+- Session management.
+- Suspicious login detection.
+
+### Data Security
+
+- HTTPS communication.
+- Encryption at rest.
+- Encrypted integration credentials.
+- Secure file storage.
+- Access control.
+- Tenant isolation.
+- Data retention policies.
+
+### Integration Security
+
+- OAuth where supported.
+- Minimum required permissions.
+- Secure token refresh.
+- Integration revocation.
+- API request validation.
+- Webhook signature validation.
+
+### Privacy
+
+- Explicit permission before connecting accounts.
+- Transparent data usage.
+- User data export.
+- Account deletion.
+- Conversation deletion.
+- Permission revocation.
+- Clear AI processing disclosures.
+
+The platform must be designed to comply with applicable privacy and data-protection requirements in its launch markets.
+
+---
+
+# 13. Subscription and Revenue Management
+
+## Consumer Plans
+
+### Free
+
+- Basic interaction.
+- Limited AI usage.
+- Basic service discovery.
+- Limited connected services.
+- Interaction history.
+
+### Plus
+
+- Higher AI usage.
+- More integrations.
+- Advanced workflows.
+- Expanded history.
+- Advanced personalization.
+
+### Premium
+
+- Advanced automation.
+- Higher usage limits.
+- Advanced AI capabilities.
+- Priority support.
+
+## Business Plans
+
+### Starter
+
+- Business registration.
+- Basic service listing.
+- Limited integrations.
+- Basic analytics.
+
+### Growth
+
+- Multiple integrations.
+- Workflow automation.
+- Team management.
+- Advanced analytics.
+
+### Enterprise
+
+- Custom integrations.
+- Higher API limits.
+- Advanced permissions.
+- Enterprise support.
+- Custom deployment options where commercially justified.
+
+### Revenue Sources
+
+1. Consumer subscriptions.
+2. Business subscriptions.
+3. Usage-based AI credits.
+4. API usage fees.
+5. Transaction commissions.
+6. Enterprise integration services.
+
+Payment processing should be handled through supported payment providers. Revenue-sharing arrangements must be established with individual service partners.
+
+---
+
+# 14. Non-Functional Requirements
+
+| Area          | Requirement                                   |
+| ------------- | --------------------------------------------- |
+| Performance   | Responsive UI and asynchronous processing     |
+| Scalability   | Support horizontal backend scaling            |
+| Availability  | Design for graceful failure                   |
+| Security      | Strong authentication and authorization       |
+| Privacy       | Data minimization and user controls           |
+| Reliability   | Idempotent action execution                   |
+| Compatibility | Modern Android, iOS and web browsers          |
+| Accessibility | Accessible controls and screen-reader support |
+| Localization  | Multiple languages and currencies             |
+| Monitoring    | Centralized logs and error tracking           |
+| Recovery      | Automated backups and recovery procedures     |
+
+### Important Reliability Requirements
+
+- A failed integration must not crash the entire application.
+- A slow AI response must not block the interface.
+- Users must be able to identify pending operations.
+- Duplicate booking or payment requests must be prevented where supported.
+- Provider timeouts must be handled safely.
+- The system must distinguish between failed, pending and unknown execution outcomes.
+
+---
+
+# 15. MVP Scope – First Release
+
+Do not attempt to build every capability in the first release.
+
+The MVP should demonstrate that the platform can understand a request, connect to a real service and complete a useful task.
+
+## Included in MVP
+
+### Consumer Mobile App
+
+- Registration and login.
+- User onboarding.
+- Home dashboard.
+- Text interaction.
+- Basic voice interaction.
+- Conversation history.
+- Service discovery.
+- Connected services.
+- Action confirmation.
+- Action status tracking.
+- Notifications.
+- User settings.
+
+### Consumer Web App
+
+- Login.
+- Interaction workspace.
+- Conversation history.
+- File upload.
+- Service discovery.
+- Connection management.
+- Action tracking.
+
+### Business Web App
+
+- Business registration.
+- Business dashboard.
+- Business profile.
+- Service management.
+- API integration configuration.
+- Customer request management.
+- Basic analytics.
+
+### Admin
+
+- User management.
+- Business management.
+- Service management.
+- Integration monitoring.
+- Usage monitoring.
+
+### Initial Integrations
+
+Start with a limited number of authorized integrations.
+
+1. Calendar provider.
+2. Maps and location provider.
+3. One booking or service provider with a usable API.
+4. Email provider, subject to its API permissions.
+
+These should be selected after checking API availability, pricing, regional coverage and commercial terms.
+
+## Excluded from MVP
+
+- Replacing existing messaging applications.
+- Full financial account aggregation.
+- Autonomous financial transactions.
+- Universal access to third-party applications.
+- Full social networking.
+- Large-scale marketplace.
+- Unlimited workflow automation.
+- Custom AI model training.
+- Enterprise on-premise deployment.
+
+---
+
+# 16. Development Roadmap
+
+The following is an indicative roadmap for a small team, not a guaranteed delivery commitment.
+
+| Phase                | Estimated duration | Deliverable                  |
+| -------------------- | ------------------ | ---------------------------- |
+| Product discovery    | 2–3 weeks          | Validated use cases          |
+| UX/UI design         | 3–4 weeks          | Mobile and web designs       |
+| Backend foundation   | 4–6 weeks          | Authentication and core APIs |
+| Consumer application | 5–7 weeks          | Mobile and web MVP           |
+| AI orchestration     | 3–5 weeks          | Intent and execution engine  |
+| Business platform    | 4–5 weeks          | Business portal              |
+| Integrations         | 3–5 weeks          | Initial live integrations    |
+| QA and release       | 3–4 weeks          | Production-ready MVP         |
+
+Some activities can run in parallel. A realistic end-to-end target for a small team is approximately 5–7 months, depending on team capacity and third-party API complexity.
+
+---
+
+# 17. Quality Assurance and Testing
+
+### Functional Testing
+
+- Authentication.
+- User onboarding.
+- Interaction processing.
+- Intent recognition.
+- Integration connection.
+- Action execution.
+- Confirmation.
+- Notifications.
+- Subscription management.
+
+### Integration Testing
+
+- Successful API calls.
+- Invalid credentials.
+- Expired access tokens.
+- API rate limits.
+- Provider downtime.
+- Invalid provider responses.
+- Duplicate requests.
+- Webhook failures.
+
+### Security Testing
+
+- Unauthorized access.
+- Cross-user data access.
+- Token exposure.
+- Permission bypass.
+- File upload security.
+- API abuse.
+
+### AI Testing
+
+- Incorrect intent classification.
+- Missing parameters.
+- Ambiguous instructions.
+- Unsupported requests.
+- Hallucinated information.
+- Prompt injection.
+- Incorrect action plans.
+- Unauthorized execution attempts.
+
+### Device Testing
+
+- Android devices.
+- iPhones.
+- Different screen sizes.
+- Slow networks.
+- Network interruptions.
+- App background and foreground transitions.
+
+---
+
+# 18. Product Success Metrics
+
+The platform should be measured by successful task completion rather than downloads alone.
+
+### Consumer Metrics
+
+- Downloads.
+- Registration completion.
+- Daily active users.
+- Weekly active users.
+- Monthly active users.
+- Requests per user.
+- Successful action rate.
+- Returning user percentage.
+- Subscription conversion.
+- User retention.
+
+### Business Metrics
+
+- Registered businesses.
+- Active businesses.
+- Connected integrations.
+- Requests received.
+- Successful execution rate.
+- Business subscription conversion.
+- Monthly recurring revenue.
+- Business retention.
+
+### Initial Validation Targets
+
+- 100 consumer testers.
+- 20 recurring active testers.
+- 5 pilot businesses.
+- 2 working service integrations.
+- Demonstrable successful end-to-end tasks.
+- At least 3 businesses willing to pay.
+
+These are proposed validation milestones, not market benchmarks.
+
+---
+
+# 19. Key Product Risks
+
+| Risk                           | Mitigation                          |
+| ------------------------------ | ----------------------------------- |
+| Limited third-party API access | Build around approved integrations  |
+| High AI costs                  | Model routing and usage limits      |
+| Poor task execution            | Provider validation and testing     |
+| User trust                     | Permission-based execution          |
+| Integration failures           | Retries and failure handling        |
+| Difficult user acquisition     | Start with a focused use case       |
+| Competition                    | Build a strong capability ecosystem |
+| Complex architecture           | Modular monolith initially          |
+| Low retention                  | Prioritize repeated useful tasks    |
+
+---
+
+# 20. Final Product Strategy
+
+Project Nexus should become a unified interaction platform where users can discover and access supported services without needing to understand how every individual integration works.
+
+The long-term product vision includes:
+
+- Consumer interaction platform.
+- Business service ecosystem.
+- Third-party integration marketplace.
+- AI-powered execution engine.
+- Cross-platform user experience.
+- Developer integration ecosystem.
+- Shared workflows and collaboration.
+
+However, the initial product must prove one thing:
+
+**Can a user express a real-world requirement in one interface and successfully complete that requirement through a connected service?**
+
+If the answer is yes, we can gradually expand the platform.
+
+---
+
+# 21. First Development Milestone
+
+The first development milestone should demonstrate three complete scenarios:
+
+### Scenario 1 – Calendar
+
+User: "Schedule a meeting tomorrow at 10 AM."
+
+Expected result:
+
+- Understand the request.
+- Check calendar availability.
+- Ask for missing meeting details.
+- Present the event.
+- Obtain confirmation.
+- Create the event through the connected calendar.
+- Show the confirmed result.
+
+### Scenario 2 – Service Discovery
+
+User: "Find an electrician near me."
+
+Expected result:
+
+- Obtain permitted location information.
+- Search available providers.
+- Display relevant results.
+- Allow the user to contact or request a service.
+- Track the user's selected action where supported.
+
+### Scenario 3 – Product Comparison
+
+User: "Compare these two laptops."
+
+Expected result:
+
+- Identify the products.
+- Retrieve available product information.
+- Compare specifications and prices.
+- Explain differences.
+- Present supported purchase links.
+
+**Milestone acceptance criteria:**
+
+All three scenarios must work end to end using actual service integrations or verified data sources. A chatbot response alone does not count as a completed scenario.
+
+---
+
+**Document conclusion**
+
+Project Nexus is intended to be more than a chatbot, productivity tool or collection of shortcuts.
+
+It is a platform that connects user intentions to real, authorized digital actions.
+
+The product must earn user trust through reliability, useful integrations, transparent permissions and successful task completion.
+
+## **What I recommend doing next**
+
+Before developers start coding, we should create these four development artifacts in order:
+
+1. **Complete UI/UX screen specification** – Every mobile and web screen, navigation, fields, buttons, states and interactions.
+2. **Detailed user stories** – Functional requirements, acceptance criteria and negative scenarios for every module.
+3. **Database and API specification** – ER diagram, table relationships, GraphQL schema and REST endpoint contracts.
+4. **Development sprint plan** – Epics, features, tasks, dependencies and implementation priorities.
+
+**My strongest recommendation:** Start with the UI/UX specification and the three real-time scenarios in Section 21. Those will determine what we actually need to build, rather than spending months developing a generic AI interface.
+
+I can next turn this into a complete screen-by-screen development specification that your Flutter, web and backend developers can implement.&#x20;

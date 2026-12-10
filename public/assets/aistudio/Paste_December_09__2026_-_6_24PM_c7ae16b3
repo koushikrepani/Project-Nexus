@@ -1,0 +1,1514 @@
+# PROJECT NEXUS
+## Universal Interaction Platform
+### Master Product Requirements & Development Specification
+
+**Document Version:** 2.0  
+**Date:** December 2026  
+**Document Type:** Product Requirements, Functional Scope & Technical Development Blueprint  
+**Target Market:** Global  
+**Business Model:** B2C + B2B  
+**Initial Funding Approach:** Bootstrapped  
+**Platforms:** Android, iOS, Web
+
+---
+
+# 1. Product Overview
+
+## 1.1 Product Vision
+
+Build a universal interaction platform that allows people to interact with digital services, businesses, and everyday tools through one unified interface.
+
+Instead of opening multiple applications, navigating different websites, and manually performing tasks, users should be able to express what they want in natural language.
+
+The platform understands the request, identifies the required services, prepares an action plan, requests permission where necessary, executes supported actions, and provides the result.
+
+### Example
+
+A user enters:
+
+"I need to travel to the airport tomorrow morning. Find the best option, check the estimated cost, and remind me before I leave."
+
+The platform should be able to:
+
+1. Understand the user's request.
+2. Identify the required tasks.
+3. Retrieve available travel options through supported services.
+4. Compare estimated costs and travel times.
+5. Present suitable options.
+6. Ask the user before making a booking or other commitment.
+7. Execute the supported action after approval.
+8. Create a reminder.
+9. Display the complete activity history.
+
+The platform should provide a single place to initiate and manage supported digital actions.
+
+## 1.2 Core Problem
+
+Users currently depend on multiple applications for everyday activities.
+
+Examples:
+
+- Finding and comparing services.
+- Managing appointments.
+- Searching for products.
+- Finding local businesses.
+- Managing reminders.
+- Organizing information.
+- Booking services.
+- Communicating with service providers.
+- Tracking activities across different platforms.
+
+The product aims to reduce the effort involved in moving between these services.
+
+## 1.3 Product Objectives
+
+- Create one unified interaction interface.
+- Support text, voice, image, and document-based requests.
+- Convert user requests into actionable tasks.
+- Connect with external services through authorized integrations.
+- Execute supported tasks with user permission.
+- Maintain task history and execution status.
+- Support both individual users and businesses.
+- Build a scalable integration ecosystem.
+- Generate revenue through subscriptions, business plans, and commercial integrations.
+
+## 1.4 Important Product Limitation
+
+The platform must not assume it can automatically control every application or access private data.
+
+It can interact with external platforms only through authorized APIs, approved integrations, operating-system capabilities, or other permitted interfaces.
+
+If an external service does not provide the required integration, the platform should provide a supported alternative, such as opening the provider's website or directing the user to complete the action there.
+
+---
+
+# 2. Target Users
+
+## 2.1 Individual Consumers
+
+People who want to simplify everyday digital activities.
+
+Examples:
+- Students.
+- Working professionals.
+- Families.
+- Frequent travellers.
+- Online shoppers.
+- People managing personal activities.
+
+## 2.2 Businesses
+
+Businesses that want to make their services available through the platform.
+
+Examples:
+- Local service providers.
+- Retail businesses.
+- Travel companies.
+- Appointment-based businesses.
+- Professional service providers.
+- Online service platforms.
+
+## 2.3 Platform Administrators
+
+Internal administrators responsible for:
+- User management.
+- Business verification.
+- Service approvals.
+- Integration management.
+- Subscription management.
+- Platform configuration.
+- Usage monitoring.
+- Security and support.
+
+---
+
+# 3. Platform Structure
+
+The product will consist of four major applications.
+
+| Application | Purpose |
+|---|---|
+| Consumer Mobile App | Main user interaction and task execution |
+| Consumer Web App | Browser-based access to the platform |
+| Business Portal | Business registration, services, integrations and customer activities |
+| Admin Portal | Platform administration and monitoring |
+
+The mobile application should be the primary consumer experience for the first release.
+
+---
+
+# 4. Consumer Mobile Application
+
+## 4.1 Authentication
+
+### Features
+- Sign up using email.
+- Sign up using phone number.
+- Google sign-in.
+- Apple sign-in.
+- Login and logout.
+- Password reset.
+- OTP verification where applicable.
+- Session management.
+- Account deletion.
+
+### Requirements
+- Email and phone verification must be supported.
+- Duplicate accounts must be handled.
+- Authentication tokens must be securely managed.
+- Users must be able to revoke active sessions.
+
+## 4.2 Onboarding
+
+Collect the minimum information required to personalize the experience.
+
+Fields:
+- Full name.
+- Email address.
+- Phone number (optional where not required).
+- Country.
+- Preferred language.
+- Time zone.
+- Location permission.
+- Notification permission.
+
+Users should be able to skip optional personalization steps.
+
+## 4.3 Home Dashboard
+
+The dashboard should provide access to the platform's primary functionality.
+
+### Sections
+- Universal search and interaction bar.
+- Voice interaction button.
+- Image and file upload.
+- Recent activities.
+- Active tasks.
+- Upcoming reminders.
+- Connected services.
+- Suggested capabilities.
+- User profile.
+
+The interaction bar should remain the most prominent element.
+
+## 4.4 Universal Interaction Interface
+
+This is the central feature of the platform.
+
+### Supported Input Types
+
+1. Text input.
+2. Voice input.
+3. Image upload.
+4. Document upload.
+5. Multiple input combinations.
+
+### Example Requests
+
+- Find a nearby electrician.
+- Compare laptops under ₹70,000.
+- Schedule a meeting for tomorrow.
+- Find a hotel near my destination.
+- Remind me to pay my electricity bill.
+- Find a suitable service provider.
+- Organize these uploaded documents.
+- Find available appointment slots.
+
+### Functional Requirements
+
+The system must:
+
+1. Receive the user's request.
+2. Identify the user's intent.
+3. Extract relevant information.
+4. Identify missing information.
+5. Ask follow-up questions when necessary.
+6. Identify the services and capabilities required.
+7. Generate an execution plan.
+8. Validate user permissions.
+9. Request confirmation for consequential actions.
+10. Execute supported actions.
+11. Validate execution results.
+12. Display the final result.
+
+The system must not claim an action succeeded unless the connected service confirms success.
+
+## 4.5 AI Intent Recognition
+
+The AI engine should classify requests into supported categories.
+
+Initial categories:
+
+- Search and discovery.
+- Local services.
+- Product research.
+- Scheduling.
+- Reminders.
+- Information organization.
+- Appointment management.
+- Business service discovery.
+- Multi-step task execution.
+
+### Intent Processing
+
+For every request, identify:
+
+- Intent category.
+- User objective.
+- Required parameters.
+- Missing parameters.
+- Required integrations.
+- Required permissions.
+- Expected output.
+- Execution requirements.
+
+If the intent is unclear, ask the user instead of making assumptions.
+
+## 4.6 Task Planning Engine
+
+Convert user requests into structured execution plans.
+
+Example:
+
+**User request:** Find a plumber near me and arrange an appointment.
+
+**Execution plan:**
+
+1. Determine the user's permitted location.
+2. Search available plumbers.
+3. Retrieve business information.
+4. Compare relevant options.
+5. Display results.
+6. Ask the user to select a provider.
+7. Retrieve available appointment slots if supported.
+8. Ask for confirmation.
+9. Create the appointment through an authorized integration.
+10. Verify the booking.
+11. Display the confirmation.
+
+The task planner should support:
+- Sequential tasks.
+- Parallel tasks.
+- Conditional execution.
+- Failed-action handling.
+- Retry handling.
+- Cancellation.
+- User approval checkpoints.
+
+## 4.7 Service Discovery
+
+Users should be able to discover services available through the platform.
+
+### Categories
+- Travel.
+- Shopping.
+- Home services.
+- Professional services.
+- Appointments.
+- Local businesses.
+- Productivity.
+- Personal organization.
+
+### Service Information
+- Service name.
+- Category.
+- Description.
+- Provider.
+- Supported actions.
+- Availability, when provided.
+- Pricing, when provided.
+- Integration status.
+- Service terms.
+
+The platform must distinguish between verified live information, estimated information, and unavailable information.
+
+## 4.8 Connected Services
+
+Users should be able to connect supported third-party services.
+
+### Features
+- Browse available integrations.
+- Connect an external account.
+- Authorize permissions.
+- View connected accounts.
+- Disconnect accounts.
+- Revoke permissions.
+- View integration status.
+
+### Integration Requirements
+
+Use official APIs and approved authentication methods wherever available.
+
+OAuth 2.0 should be used where supported.
+
+Never store third-party passwords as a substitute for an authorized integration.
+
+## 4.9 Action Execution
+
+The platform must have a centralized execution engine.
+
+### Action Lifecycle
+
+1. Requested.
+2. Interpreted.
+3. Planned.
+4. Awaiting information.
+5. Awaiting approval.
+6. Executing.
+7. Completed.
+8. Failed.
+9. Cancelled.
+
+### Confirmation Requirements
+
+Explicit user approval should be required before:
+- Making payments.
+- Placing orders.
+- Confirming bookings.
+- Sending messages externally.
+- Sharing personal information.
+- Cancelling important reservations.
+- Performing other consequential actions.
+
+Users should be able to review the exact action before approving it.
+
+## 4.10 Task Management
+
+Users must be able to view and manage all tasks.
+
+### Task List
+- Task title.
+- Task category.
+- Created date.
+- Status.
+- Connected service.
+- Last updated date.
+
+### Task Details
+- Original request.
+- Execution plan.
+- Completed steps.
+- Pending steps.
+- Failed steps.
+- Approval history.
+- External reference ID, if available.
+- Final result.
+
+### Actions
+- View details.
+- Retry eligible failed tasks.
+- Cancel eligible tasks.
+- Continue pending tasks.
+- Delete local task history.
+
+## 4.11 Activity History
+
+Maintain a chronological record of user activities.
+
+Include:
+- User request.
+- AI interpretation.
+- Actions proposed.
+- Approvals received.
+- Actions executed.
+- Execution results.
+- Errors.
+- Timestamps.
+
+Users should be able to search and filter activity history.
+
+## 4.12 Notifications
+
+Support:
+- Task completion.
+- Task failure.
+- Approval required.
+- Upcoming reminders.
+- Appointment updates.
+- Integration disconnection.
+- Subscription updates.
+
+Notification channels:
+- In-app.
+- Push notifications.
+- Email, where configured.
+
+## 4.13 User Profile and Settings
+
+Features:
+- Personal information.
+- Language.
+- Location preferences.
+- Time zone.
+- Notification preferences.
+- Connected accounts.
+- Privacy settings.
+- Data export.
+- Account deletion.
+- Subscription management.
+- Security settings.
+
+---
+
+# 5. Business Portal
+
+The business portal allows service providers to make their capabilities available through the platform.
+
+## 5.1 Business Registration
+
+Fields:
+- Business name.
+- Business category.
+- Contact person.
+- Email.
+- Phone.
+- Address.
+- Country.
+- Website (optional).
+- Business registration information, where applicable.
+
+Business verification should be supported.
+
+## 5.2 Business Dashboard
+
+Display:
+- Total service requests.
+- New requests.
+- Active requests.
+- Completed requests.
+- Cancelled requests.
+- Revenue, where applicable.
+- Customer activity.
+- Integration status.
+
+## 5.3 Service Management
+
+Businesses should be able to:
+
+- Create services.
+- Edit services.
+- Activate and deactivate services.
+- Define service categories.
+- Add service descriptions.
+- Configure pricing.
+- Define availability.
+- Configure service locations.
+- Define supported actions.
+- Configure booking requirements.
+
+## 5.4 Capability Management
+
+Each business service should expose a structured set of capabilities.
+
+Example:
+
+**Business:** Home Cleaning Service
+
+Capabilities:
+- View service details.
+- Check service availability.
+- Retrieve pricing.
+- Request a quotation.
+- Create a booking.
+- Reschedule a booking.
+- Cancel a booking.
+- Retrieve booking status.
+
+Each capability should have:
+- Capability ID.
+- Name.
+- Description.
+- Input schema.
+- Output schema.
+- Permission requirements.
+- Execution method.
+- Status.
+
+## 5.5 Customer Request Management
+
+Businesses should be able to:
+- Receive customer requests.
+- View request details.
+- Accept or reject requests.
+- Update request status.
+- Communicate with customers through supported channels.
+- View request history.
+
+## 5.6 Business Integration Management
+
+Provide integration options for businesses.
+
+Initial methods:
+- Platform-managed service forms.
+- REST API integration.
+- Webhooks.
+- Approved partner integrations.
+
+Provide API documentation, authentication guidance, testing tools, and integration status monitoring.
+
+---
+
+# 6. Admin Portal
+
+The admin portal provides centralized platform management.
+
+## 6.1 Dashboard
+- Total users.
+- Active users.
+- Registered businesses.
+- Active services.
+- Total task executions.
+- Successful executions.
+- Failed executions.
+- Subscription revenue.
+- AI usage.
+- Integration health.
+
+## 6.2 User Management
+- View users.
+- Search users.
+- View account details.
+- Suspend accounts.
+- Reactivate accounts.
+- Manage support requests.
+- Review permitted audit information.
+
+## 6.3 Business Management
+- View businesses.
+- Verify businesses.
+- Approve or reject registrations.
+- Suspend businesses.
+- Manage service availability.
+
+## 6.4 Service Management
+- View services.
+- Review capabilities.
+- Approve integrations.
+- Activate or deactivate services.
+- Monitor service quality.
+
+## 6.5 Integration Management
+- Configure integration providers.
+- Manage API credentials.
+- Monitor integration health.
+- View failures.
+- Configure rate limits.
+- Manage provider-specific settings.
+
+## 6.6 Subscription Management
+- Manage subscription plans.
+- View payments.
+- Track usage.
+- Handle subscription status.
+- Configure plan limits.
+
+## 6.7 Monitoring and Audit
+- System activity.
+- API failures.
+- Task execution failures.
+- Security events.
+- Usage metrics.
+- Admin activity.
+
+Administrative access must be role-based and audited.
+
+---
+
+# 7. AI and Orchestration Architecture
+
+This is the most important technical component.
+
+The AI model should not directly execute arbitrary operations. It should interpret requests and produce structured plans that are validated by the backend.
+
+## 7.1 Processing Pipeline
+
+1. Receive user input.
+2. Identify input type.
+3. Process text, voice, image, or document.
+4. Classify intent.
+5. Extract entities and parameters.
+6. Retrieve relevant context.
+7. Identify available service capabilities.
+8. Generate a structured execution plan.
+9. Validate the plan against permitted capabilities.
+10. Check user permissions.
+11. Request missing information.
+12. Request user approval where required.
+13. Execute approved actions.
+14. Validate provider responses.
+15. Update task status.
+16. Return the final response.
+
+## 7.2 AI Model Abstraction
+
+Do not hardcode the platform to a single AI provider.
+
+Create an AI provider abstraction that supports:
+- Model configuration.
+- Provider selection.
+- Model fallback.
+- Usage tracking.
+- Token tracking.
+- Cost tracking.
+- Timeout handling.
+- Error handling.
+
+Possible capabilities:
+- Large language models.
+- Speech-to-text.
+- Text-to-speech.
+- Image understanding.
+- Document extraction.
+- Embedding and semantic search.
+
+Select providers based on quality, cost, availability, latency, privacy, and licensing.
+
+## 7.3 Structured AI Output
+
+The AI orchestration layer should return structured data rather than arbitrary executable code.
+
+Example:
+
+```json
+{
+  "intent": "find_local_service",
+  "entities": {
+    "service": "electrician",
+    "location": "user_authorized_location"
+  },
+  "required_capabilities": [
+    "search_businesses",
+    "get_business_details"
+  ],
+  "requires_confirmation": false,
+  "status": "plan_ready"
+}
+```
+
+The backend must validate all fields before execution.
+
+## 7.4 Capability Registry
+
+Maintain a centralized registry of available actions.
+
+Example:
+
+| Capability | Description |
+|---|---|
+| search_businesses | Search available businesses |
+| get_business_details | Retrieve business information |
+| get_service_pricing | Retrieve service pricing |
+| check_availability | Retrieve available slots |
+| create_booking | Create a booking |
+| create_reminder | Create a reminder |
+| search_products | Search products |
+| compare_products | Compare products |
+
+Each capability must define its inputs, outputs, permission requirements, and execution handler.
+
+## 7.5 Execution Safety
+
+- Never execute arbitrary AI-generated SQL.
+- Never execute arbitrary AI-generated shell commands.
+- Never expose provider credentials to the AI model.
+- Validate all external inputs.
+- Enforce permissions on the backend.
+- Use idempotency keys for retryable operations.
+- Maintain execution logs.
+- Verify results with the external provider.
+
+---
+
+# 8. Initial MVP Scope
+
+Do not attempt to integrate every application or service in the first release.
+
+The MVP should demonstrate a reliable end-to-end experience across a small number of useful categories.
+
+## 8.1 Recommended MVP Capabilities
+
+**Capability 1: Universal Search**
+
+- Understand natural-language requests.
+- Search supported sources.
+- Present structured results.
+- Ask follow-up questions.
+
+**Capability 2: Local Service Discovery**
+
+- Search for nearby businesses.
+- Retrieve business details.
+- Compare available providers.
+- Open the provider's contact or booking channel.
+
+**Capability 3: Scheduling and Reminders**
+
+- Create reminders.
+- View upcoming reminders.
+- Update reminders.
+- Cancel reminders.
+- Support an authorized calendar integration.
+
+**Capability 4: Product Research**
+
+- Search products through supported sources.
+- Compare prices and specifications where available.
+- Present product links.
+- Allow users to continue to the provider.
+
+**Capability 5: Multi-Step Task Execution**
+
+- Combine supported capabilities.
+- Generate execution plans.
+- Request approvals.
+- Track progress.
+- Display final results.
+
+## 8.2 MVP Exclusions
+
+Do not include these in the first release unless a specific integration is confirmed:
+
+- Universal access to every installed application.
+- Automatic control of third-party apps.
+- Universal payment execution.
+- Universal messaging across all platforms.
+- Autonomous purchasing.
+- Full business ERP functionality.
+- An open marketplace with unverified providers.
+- Complex workflow automation for every business type.
+
+## 8.3 MVP Success Criteria
+
+A user should be able to:
+
+1. Register and log in.
+2. Enter a natural-language request.
+3. Receive an accurate interpretation.
+4. View the proposed action plan.
+5. Provide missing information.
+6. Approve an action when required.
+7. Complete a supported task.
+8. See its actual execution result.
+9. View the task in activity history.
+10. Receive relevant notifications.
+
+The MVP must be tested with real integrations and real task execution, not only mock responses.
+
+---
+
+# 9. User Experience and Screen Requirements
+
+The design team should prepare wireframes and high-fidelity designs for the following screens.
+
+## Consumer Application
+
+1. Splash Screen.
+2. Login.
+3. Registration.
+4. OTP Verification.
+5. Forgot Password.
+6. Onboarding.
+7. Home Dashboard.
+8. Universal Interaction Screen.
+9. Voice Input.
+10. Image/File Upload.
+11. AI Processing State.
+12. Clarification Screen.
+13. Proposed Action Plan.
+14. Approval Screen.
+15. Search Results.
+16. Business Details.
+17. Product Comparison.
+18. Task Execution Progress.
+19. Task Success.
+20. Task Failure.
+21. Task List.
+22. Task Details.
+23. Activity History.
+24. Notifications.
+25. Connected Services.
+26. Integration Authorization.
+27. Profile.
+28. Settings.
+29. Subscription.
+30. Help and Support.
+
+## Business Portal
+
+1. Business Registration.
+2. Business Verification.
+3. Dashboard.
+4. Business Profile.
+5. Service List.
+6. Create Service.
+7. Edit Service.
+8. Capability Configuration.
+9. Customer Requests.
+10. Request Details.
+11. API Integration.
+12. Webhook Configuration.
+13. Analytics.
+14. Team Management.
+15. Subscription and Billing.
+16. Settings.
+
+## Admin Portal
+
+1. Admin Login.
+2. Dashboard.
+3. User Management.
+4. Business Management.
+5. Service Management.
+6. Capability Registry.
+7. Integration Management.
+8. Subscription Management.
+9. Usage Analytics.
+10. Execution Monitoring.
+11. Error Logs.
+12. Audit Logs.
+13. Admin Roles and Permissions.
+14. Platform Configuration.
+
+For every screen, prepare:
+- UI components.
+- Field definitions.
+- Validation rules.
+- Empty states.
+- Loading states.
+- Error states.
+- Success states.
+- Navigation behavior.
+- Permission requirements.
+- Responsive behavior.
+
+---
+
+# 10. Database Architecture
+
+Use a relational database as the primary source of truth.
+
+Recommended initial entities:
+
+## User and Access
+
+- users
+- user_profiles
+- user_sessions
+- user_preferences
+- user_permissions
+- roles
+- permissions
+- role_permissions
+
+## Business
+
+- businesses
+- business_members
+- business_verifications
+- business_services
+- business_locations
+- service_capabilities
+- service_availability
+- service_pricing
+
+## AI and Conversations
+
+- conversations
+- messages
+- attachments
+- intent_records
+- extracted_entities
+- action_plans
+- action_plan_steps
+
+## Execution
+
+- tasks
+- task_steps
+- action_executions
+- execution_logs
+- execution_approvals
+- execution_results
+- idempotency_records
+
+## Integrations
+
+- integration_providers
+- integration_catalog
+- user_integrations
+- business_integrations
+- integration_credentials
+- integration_permissions
+- webhooks
+- integration_logs
+
+## Notifications and Reminders
+
+- notifications
+- notification_preferences
+- reminders
+- reminder_history
+
+## Billing
+
+- subscription_plans
+- subscriptions
+- usage_records
+- invoices
+- payments
+- billing_events
+
+## Administration
+
+- admin_users
+- admin_roles
+- audit_logs
+- platform_settings
+- support_tickets
+
+### Database Requirements
+
+- Use UUID primary keys where appropriate.
+- Add created_at and updated_at fields.
+- Use foreign keys and database constraints.
+- Add indexes for frequently searched fields.
+- Store timestamps in UTC.
+- Use soft deletion only where appropriate.
+- Encrypt sensitive information.
+- Store external credentials in a secure secrets-management system.
+- Maintain a clear data-retention policy.
+
+The final ER diagram and field-level schema must be prepared before implementation.
+
+---
+
+# 11. Backend Architecture
+
+## Recommended Approach
+
+Start with a modular monolith rather than immediately adopting microservices.
+
+This keeps the first version easier to build, test, deploy, and maintain.
+
+### Main Backend Modules
+
+1. Authentication Module.
+2. User Module.
+3. Business Module.
+4. Service Module.
+5. Capability Registry Module.
+6. AI Orchestration Module.
+7. Conversation Module.
+8. Task Management Module.
+9. Action Execution Module.
+10. Integration Module.
+11. Notification Module.
+12. Reminder Module.
+13. Subscription Module.
+14. Billing Module.
+15. Analytics Module.
+16. Administration Module.
+17. Audit and Security Module.
+
+### Suggested Technology Stack
+
+| Layer | Recommended Technology |
+|---|---|
+| Mobile | Flutter |
+| Web Frontend | React / Next.js |
+| Backend | NestJS / Node.js |
+| API | REST + GraphQL where useful |
+| Database | PostgreSQL |
+| Cache | Redis |
+| Background Jobs | BullMQ or equivalent |
+| File Storage | S3-compatible object storage |
+| Authentication | Secure token-based authentication |
+| Realtime Updates | WebSockets or Server-Sent Events |
+| AI | Provider-independent model integration |
+| Monitoring | Centralized logs and error monitoring |
+| Deployment | Docker-based cloud deployment |
+
+The team may propose alternatives, but the final stack should be agreed before development.
+
+---
+
+# 12. API Structure
+
+Use versioned APIs.
+
+Base path:
+
+`/api/v1`
+
+Suggested endpoints:
+
+## Authentication
+
+- POST `/auth/register`
+- POST `/auth/login`
+- POST `/auth/verify`
+- POST `/auth/refresh`
+- POST `/auth/logout`
+- POST `/auth/forgot-password`
+
+## User
+
+- GET `/users/me`
+- PATCH `/users/me`
+- GET `/users/preferences`
+- PATCH `/users/preferences`
+
+## Interaction
+
+- POST `/interactions`
+- POST `/interactions/{id}/messages`
+- POST `/interactions/{id}/attachments`
+- GET `/interactions/{id}`
+
+## AI Orchestration
+
+- POST `/ai/interpret`
+- POST `/ai/plan`
+- POST `/ai/clarify`
+
+These endpoints must be protected and validated by backend business rules.
+
+## Tasks
+
+- GET `/tasks`
+- POST `/tasks`
+- GET `/tasks/{id}`
+- POST `/tasks/{id}/approve`
+- POST `/tasks/{id}/cancel`
+- POST `/tasks/{id}/retry`
+
+## Services
+
+- GET `/services`
+- GET `/services/{id}`
+- GET `/services/{id}/capabilities`
+
+## Integrations
+
+- GET `/integrations`
+- POST `/integrations/connect`
+- GET `/integrations/connected`
+- DELETE `/integrations/{id}`
+
+## Business
+
+- POST `/businesses`
+- GET `/businesses/me`
+- POST `/businesses/services`
+- PATCH `/businesses/services/{id}`
+- GET `/businesses/requests`
+- PATCH `/businesses/requests/{id}`
+
+## Notifications
+
+- GET `/notifications`
+- PATCH `/notifications/{id}/read`
+
+The backend team must prepare detailed request and response contracts, authentication rules, validation schemas, error codes, and API documentation.
+
+---
+
+# 13. External Integrations
+
+Integrations are central to the platform's usefulness.
+
+The development team should evaluate providers based on:
+- API availability.
+- API permissions.
+- Pricing.
+- Rate limits.
+- Geographic availability.
+- Commercial usage terms.
+- Data privacy.
+- Reliability.
+- Booking or transaction support.
+
+### Initial Integration Categories
+
+| Category | Required Functionality |
+|---|---|
+| Maps and Places | Location search and business discovery |
+| Calendar | View and create calendar events |
+| Notifications | Push and email delivery |
+| Product Sources | Product discovery and comparison |
+| Local Businesses | Service discovery and provider information |
+| AI Providers | Natural-language understanding and planning |
+| Authentication | Google and Apple login |
+| Payments | Subscription billing |
+
+Do not promise a particular integration until its API access, permissions, pricing, and commercial terms have been verified.
+
+---
+
+# 14. Security and Privacy
+
+Security must be included from the beginning.
+
+Requirements:
+
+- Secure authentication.
+- Role-based access control.
+- Encrypted communication using HTTPS.
+- Encryption of sensitive stored data.
+- Secure credential management.
+- OAuth-based authorization where supported.
+- Permission validation before every protected action.
+- Rate limiting.
+- Input validation.
+- Protection against injection attacks.
+- Audit logging.
+- Secure file upload validation.
+- Session expiration and revocation.
+- Account deletion.
+- User data export.
+- Privacy and consent management.
+- Backup and recovery procedures.
+
+The platform must not use private user data for AI processing without appropriate authorization and disclosure.
+
+---
+
+# 15. Subscription and Revenue Model
+
+Use a combination of consumer and business monetization.
+
+## 15.1 Consumer Plans
+
+### Free
+- Limited daily interactions.
+- Basic search.
+- Limited task executions.
+- Basic reminders.
+- Standard AI usage.
+
+### Plus
+- Higher interaction limits.
+- More task executions.
+- Advanced AI capabilities.
+- More connected services.
+- Expanded task history.
+
+### Premium
+- Higher usage allowances.
+- Advanced multi-step workflows.
+- Priority processing where available.
+- Additional personalization.
+- Advanced productivity capabilities.
+
+Actual pricing and usage limits should be determined after cost analysis and user testing.
+
+## 15.2 Business Plans
+
+### Starter
+- Business profile.
+- Limited service listings.
+- Basic customer requests.
+- Basic analytics.
+
+### Growth
+- More services.
+- Higher request limits.
+- Advanced analytics.
+- Team access.
+- Integration support.
+
+### Enterprise
+- Custom integrations.
+- Advanced permissions.
+- Higher usage limits.
+- Dedicated support.
+- Custom business workflows.
+
+## 15.3 Additional Revenue
+
+Potential revenue sources:
+- Business subscriptions.
+- Premium consumer subscriptions.
+- Usage-based API access.
+- Commercial integration fees.
+- Qualified business lead fees, where legally and commercially appropriate.
+- Enterprise licensing.
+
+Do not rely on advertising or transaction commissions as the only revenue source.
+
+---
+
+# 16. Performance and Scalability
+
+The architecture should support future expansion without requiring a complete rewrite.
+
+Requirements:
+- Horizontal scaling.
+- Background task execution.
+- Queue-based processing.
+- API rate limiting.
+- Caching.
+- Database indexing.
+- Monitoring.
+- Error tracking.
+- Automated backups.
+- Integration failure handling.
+- AI provider fallback.
+- Usage and cost tracking.
+
+The platform should measure:
+- Request processing time.
+- AI response time.
+- Task completion time.
+- Integration response time.
+- Successful execution rate.
+- Failed execution rate.
+- Cost per task.
+- Cost per active user.
+
+---
+
+# 17. Testing Requirements
+
+## Functional Testing
+- Registration and login.
+- User onboarding.
+- Natural-language input.
+- Intent recognition.
+- Clarification handling.
+- Service discovery.
+- Task planning.
+- Approval flow.
+- Action execution.
+- Task status updates.
+- Notifications.
+- Integration management.
+
+## Negative Testing
+- Invalid user input.
+- Unsupported request.
+- Missing information.
+- Invalid permissions.
+- Disconnected integration.
+- Expired authentication.
+- API timeout.
+- Duplicate execution.
+- Provider failure.
+- AI-generated invalid plan.
+- User cancellation during execution.
+- Partial task failure.
+
+## Security Testing
+- Authentication vulnerabilities.
+- Authorization failures.
+- Data exposure.
+- API abuse.
+- Injection attacks.
+- File upload vulnerabilities.
+- Credential leakage.
+- Cross-user data access.
+
+## Performance Testing
+- Concurrent users.
+- High request volume.
+- Queue processing.
+- Slow integrations.
+- Database load.
+- AI provider latency.
+
+Testing must cover Android, iOS, web, and supported browsers.
+
+---
+
+# 18. Development Roadmap
+
+## Phase 1: Product Discovery and Technical Planning
+
+Deliverables:
+- Finalized MVP scope.
+- User journey diagrams.
+- Screen list.
+- Wireframes.
+- UI/UX design.
+- Database ER diagram.
+- API specifications.
+- Integration feasibility report.
+- Security architecture.
+- Development estimates.
+
+## Phase 2: Core Platform Foundation
+
+Deliverables:
+- Backend project setup.
+- Database setup.
+- Authentication.
+- User management.
+- Profile and settings.
+- Basic mobile application.
+- Basic web application.
+- Admin authentication.
+
+## Phase 3: Universal Interaction Engine
+
+Deliverables:
+- Text-based interaction.
+- Intent classification.
+- Entity extraction.
+- Clarification flow.
+- Task planning.
+- Capability registry.
+- AI provider integration.
+- Conversation history.
+
+## Phase 4: Integrations and Execution
+
+Deliverables:
+- Initial service integrations.
+- Local service discovery.
+- Scheduling and reminders.
+- Product research integration.
+- Approval workflow.
+- Execution engine.
+- Task status management.
+- Failure and retry handling.
+
+## Phase 5: Business Portal
+
+Deliverables:
+- Business registration.
+- Business verification.
+- Service management.
+- Capability management.
+- Customer requests.
+- Basic analytics.
+
+## Phase 6: Admin Portal
+
+Deliverables:
+- User management.
+- Business management.
+- Service management.
+- Integration monitoring.
+- Usage monitoring.
+- Subscription management.
+- Audit logs.
+
+## Phase 7: Testing and Launch
+
+Deliverables:
+- Functional testing.
+- Integration testing.
+- Security testing.
+- Performance testing.
+- Beta testing.
+- Production deployment.
+- Monitoring.
+- App Store and Google Play releases.
+
+---
+
+# 19. Product Analytics and KPIs
+
+Track the following metrics from the beginning.
+
+## Consumer Metrics
+- Registrations.
+- Daily active users.
+- Monthly active users.
+- Requests per user.
+- Weekly returning users.
+- Task completion rate.
+- Failed task rate.
+- User retention.
+- Subscription conversion.
+
+## Business Metrics
+- Registered businesses.
+- Verified businesses.
+- Active services.
+- Customer requests.
+- Request acceptance rate.
+- Business retention.
+- Business subscription revenue.
+
+## Platform Metrics
+- AI cost per request.
+- Average task execution time.
+- Integration success rate.
+- API uptime.
+- Average cost per active user.
+- Revenue per user.
+- Gross margin.
+
+The most important product metric should be the percentage of supported user requests that are successfully completed.
+
+---
+
+# 20. Important Product and Technical Decisions
+
+The following assumptions should guide the first implementation:
+
+1. The platform will use official APIs and authorized integrations.
+2. The platform will not bypass third-party application security.
+3. Consequential actions will require explicit user confirmation.
+4. AI will generate structured plans, not execute arbitrary code.
+5. The backend will validate all actions before execution.
+6. The MVP will focus on a limited set of useful capabilities.
+7. Consumer mobile will be the primary initial experience.
+8. The business portal and admin portal will be developed as separate web applications.
+9. The backend will initially use a modular monolith.
+10. All task executions will have traceable statuses and logs.
+11. The platform will support multiple AI providers.
+12. All integrations will be evaluated for commercial and technical feasibility before being committed to the roadmap.
+
+---
+
+# 21. Deliverables Expected from the Development Team
+
+Before starting full implementation, the team must provide:
+
+| No. | Deliverable |
+|---|---|
+| 1 | Finalized Product Requirements Document |
+| 2 | Complete consumer user flows |
+| 3 | Complete business user flows |
+| 4 | Complete admin user flows |
+| 5 | Screen-by-screen UI/UX designs |
+| 6 | Detailed functional specifications |
+| 7 | User stories and acceptance criteria |
+| 8 | Negative scenarios |
+| 9 | Database ER diagram |
+| 10 | Database field-level specifications |
+| 11 | API documentation |
+| 12 | AI orchestration architecture |
+| 13 | Integration feasibility report |
+| 14 | Security and permission matrix |
+| 15 | System architecture diagram |
+| 16 | Test cases and QA plan |
+| 17 | Deployment architecture |
+| 18 | Sprint-wise development plan |
+| 19 | Resource and cost estimation |
+| 20 | Maintenance and support plan |
+
+---
+
+# 22. Final Product Direction
+
+PROJECT NEXUS should become a unified interaction and action platform.
+
+Its purpose is not simply to provide AI-generated answers. It should help users move from an intention to a completed real-world or digital task through supported services.
+
+The product should be built around three fundamental capabilities:
+
+**UNDERSTAND**  
+Understand what the user wants through text, voice, images, and documents.
+
+**CONNECT**  
+Identify and connect to the appropriate services, providers, and tools.
+
+**EXECUTE**  
+Perform authorized actions, verify their results, and maintain a complete task history.
+
+The first release must prove that this process works reliably for a focused set of real-world use cases. After validating adoption, retention, execution reliability, and revenue, the platform can progressively expand its service ecosystem.
+
+**Long-term vision:** One unified interface through which people and businesses can discover, interact with, and execute supported digital services without needing to navigate every service independently.
